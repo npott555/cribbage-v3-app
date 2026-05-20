@@ -43,12 +43,13 @@ type ScoreBreakdown struct {
 }
 
 type ScoreResult struct {
+	Description string         `json:"description"`
+	Total       int            `json:"total"`
+	Notes       []string       `json:"notes"`
 	Cards       []Card         `json:"cards"`
 	Cut         Card           `json:"cut"`
 	IsCrib      bool           `json:"isCrib"`
 	Breakdown   ScoreBreakdown `json:"breakdown"`
-	Mock        bool           `json:"mock"`
-	Description string         `json:"description"`
 }
 
 type HealthResponse struct {
