@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { JsonPipe } from '@angular/common';
+import { DecimalPipe, JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { Card } from '../core/models/card';
+import { Card, formatCard } from '../core/models/card';
 import { EvResult } from '../core/models/analysis';
 import { AnalysisService } from '../core/services/analysis.service';
 import { CardSelectorComponent } from '../shared/card-selector/card-selector.component';
@@ -10,7 +10,7 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
 @Component({
   selector: 'app-expected-value',
   standalone: true,
-  imports: [CardSelectorComponent, FormsModule, JsonPipe],
+  imports: [CardSelectorComponent, FormsModule, JsonPipe, DecimalPipe],
   template: `
     <section class="page-panel">
       <div class="page-heading">
@@ -22,17 +22,17 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
           <fieldset class="analysis-strategy">
             <legend>Analysis Method</legend>
             <label>
-              <input type="radio" name="strategy" value="ev" [(ngModel)]="strategy">
+              <input type="radio" name="strategy" value="ev" [(ngModel)]="strategy" (ngModelChange)="clearResult()">
               Expected Value
             </label>
             <label>
-              <input type="radio" name="strategy" value="static" [(ngModel)]="strategy">
+              <input type="radio" name="strategy" value="static" [(ngModel)]="strategy" (ngModelChange)="clearResult()">
               Static Tables
             </label>
           </fieldset>
         </div>
         <label class="toggle">
-          <input type="checkbox" [(ngModel)]="isDealer">
+          <input type="checkbox" [(ngModel)]="isDealer" (ngModelChange)="clearResult()">
           Your crib (dealer)
         </label>
       </div>
@@ -44,12 +44,49 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
         <button type="button" class="secondary" (click)="clear()" [disabled]="selectedCards.length === 0 || loading">
           Clear
         </button>
+        <button type="button" (click)="showRecommendations()" [disabled]="selectedCards.length !== 6 || loading">
+          All Discards
+        </button>
         <button type="button" (click)="submit()" [disabled]="selectedCards.length !== 6 || loading">
-          All Possible Discards
+          JSON
         </button>
       </div>
 
-      @if (result) {
+      @if (result && viewMode === 'summary') {
+        <section class="recommendations">
+          <h2>You are this round's {{ isDealer ? 'dealer' : 'pone' }}</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Keep</th>
+                <th>Discard</th>
+                <th>Expected</th>
+                <th>Min</th>
+                <th>Max</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (option of result.options; track $index) {
+                <tr>
+                  <td>
+                    @for (card of option.keep; track card.code) {
+                      <span class="card-text" [class.red]="isRed(card)">{{ formatCard(card) }}</span>
+                    }
+                  </td>
+                  <td>
+                    @for (card of option.discard; track card.code) {
+                      <span class="card-text" [class.red]="isRed(card)">{{ formatCard(card) }}</span>
+                    }
+                  </td>
+                  <td>{{ option.expected | number:'1.2-2' }}</td>
+                  <td>{{ option.min }}</td>
+                  <td>{{ option.max }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      } @else if (result) {
         <pre>{{ result | json }}</pre>
       }
     </section>
@@ -60,17 +97,40 @@ export class ExpectedValueComponent {
   isDealer = true;
   strategy: string = 'ev';
   loading = false;
+  viewMode: 'json' | 'summary' = 'json';
   result?: EvResult;
 
   constructor(private readonly analysis: AnalysisService) {}
 
   clear(): void {
     this.selectedCards = [];
+    this.clearResult();
+  }
+
+  clearResult(): void {
     this.result = undefined;
+    this.viewMode = 'json';
   }
 
   submit(): void {
+    this.analyze('json');
+  }
+
+  showRecommendations(): void {
+    this.analyze('summary');
+  }
+
+  formatCard(card: Card): string {
+    return formatCard(card);
+  }
+
+  isRed(card: Card): boolean {
+    return card.suit === 'hearts' || card.suit === 'diamonds';
+  }
+
+  private analyze(viewMode: 'json' | 'summary'): void {
     this.loading = true;
+    this.viewMode = viewMode;
     this.analysis.analyzeDiscard({ 
       cards: this.selectedCards, 
       isDealer: this.isDealer,

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { Card } from '../../core/models/card';
+import { Card, suitSymbols } from '../../core/models/card';
 
 const ranks = [
   { rank: 'A', value: 1 },
@@ -19,10 +19,10 @@ const ranks = [
 ];
 
 const suits: Array<{ suit: Card['suit']; label: string; short: string }> = [
-  { suit: 'spades', label: 'Spades', short: '♠' },
-  { suit: 'clubs', label: 'Clubs', short: '♣' },
-  { suit: 'hearts', label: 'Hearts', short: '♥' },
-  { suit: 'diamonds', label: 'Diamonds', short: '♦' },
+  { suit: 'spades', label: 'Spades', short: suitSymbols.spades },
+  { suit: 'clubs', label: 'Clubs', short: suitSymbols.clubs },
+  { suit: 'hearts', label: 'Hearts', short: suitSymbols.hearts },
+  { suit: 'diamonds', label: 'Diamonds', short: suitSymbols.diamonds },
 ];
 
 @Component({
