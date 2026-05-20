@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { Card } from '../core/models/card';
+import { Card, formatCard } from '../core/models/card';
 import { ScoreResult } from '../core/models/analysis';
 import { AnalysisService } from '../core/services/analysis.service';
 import { CardSelectorComponent } from '../shared/card-selector/card-selector.component';
@@ -19,7 +19,7 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
           <h1>Score Hand</h1>
         </div>
         <label class="toggle">
-          <input type="checkbox" [(ngModel)]="isCrib">
+          <input type="checkbox" [(ngModel)]="isCrib" (ngModelChange)="clearResult()">
           Crib scoring
         </label>
       </div>
@@ -35,12 +35,43 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
         <button type="button" class="secondary" (click)="clear()" [disabled]="selectedCards.length === 0 || loading">
           Clear
         </button>
-        <button type="button" (click)="submit()" [disabled]="selectedCards.length !== 5 || loading">
+        <button type="button" (click)="showScore()" [disabled]="selectedCards.length !== 5 || loading">
           Score
+        </button>
+        <button type="button" (click)="submit()" [disabled]="selectedCards.length !== 5 || loading">
+          JSON
         </button>
       </div>
 
-      @if (result) {
+      @if (result && viewMode === 'score') {
+        <table class="score-summary">
+          <tbody>
+            <tr>
+              <th>Hand</th>
+              <td>
+                @for (card of result.cards; track card.code) {
+                  <span class="card-text" [class.red]="isRed(card)">{{ formatCard(card) }}</span>
+                }
+                <span>(</span><span class="card-text cut-card" [class.red]="isRed(result.cut)">{{ formatCard(result.cut) }}</span><span>)</span>
+              </td>
+            </tr>
+            <tr>
+              <th>Points</th>
+              <td>{{ result.total }}</td>
+            </tr>
+            <tr>
+              <th>Notes</th>
+              <td>
+                <ul>
+                  @for (note of notes; track $index) {
+                    <li>{{ note }}</li>
+                  }
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      } @else if (result) {
         <pre>{{ result | json }}</pre>
       }
     </section>
@@ -50,6 +81,7 @@ export class ScoreHandComponent {
   selectedCards: Card[] = [];
   isCrib = false;
   loading = false;
+  viewMode: 'json' | 'score' = 'json';
   result?: ScoreResult;
 
   constructor(private readonly analysis: AnalysisService) {}
@@ -60,12 +92,38 @@ export class ScoreHandComponent {
 
   clear(): void {
     this.selectedCards = [];
+    this.clearResult();
+  }
+
+  clearResult(): void {
     this.result = undefined;
+    this.viewMode = 'json';
+  }
+
+  showScore(): void {
+    this.score('score');
   }
 
   submit(): void {
+    this.score('json');
+  }
+
+  formatCard(card: Card): string {
+    return formatCard(card);
+  }
+
+  isRed(card: Card): boolean {
+    return card.suit === 'hearts' || card.suit === 'diamonds';
+  }
+
+  get notes(): string[] {
+    return this.result?.notes?.filter((note) => note.trim().length > 0) ?? [];
+  }
+
+  private score(viewMode: 'json' | 'score'): void {
     const [first, second, third, fourth, cut] = this.selectedCards;
     this.loading = true;
+    this.viewMode = viewMode;
     this.analysis.scoreHand({
       cards: [first, second, third, fourth],
       cut,

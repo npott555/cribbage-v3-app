@@ -43,6 +43,8 @@ export interface ScoreResult {
   cut: Card;
   isCrib: boolean;
   breakdown: ScoreBreakdown;
+  notes: string[];
+  total: number;
   mock: boolean;
   description: string;
 }
