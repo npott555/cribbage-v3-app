@@ -10,7 +10,7 @@ type DiscardOption struct {
 	Discard Hand
 }
 
-func AnalyzeDiscard(hand Hand, isDealer bool) models.EvResult {
+func AnalyzeDiscard(hand Hand, isDealer bool, strategy string) models.EvResult {
 	options := hand.Split(4)
 	domain := Difference(Hand(NewDeck()), hand)
 	results := make([]models.DiscardOptionResult, len(options))
@@ -22,6 +22,9 @@ func AnalyzeDiscard(hand Hand, isDealer bool) models.EvResult {
 
 	for i, option := range options {
 		ev := option.ExpectedValue(domain, isDealer, v)
+		if strategy == "static" {
+			ev = option.ExpectedValueStatic(domain, isDealer, v)
+		}
 		min, max := option.MinMax(domain, isDealer, v)
 		results[i] = models.DiscardOptionResult{
 			Keep:     option.Keep.ToModels(),
@@ -54,6 +57,20 @@ func (opt DiscardOption) ExpectedValue(domain Hand, isDealer bool, v GameVariant
 	// Anything in Keep/Discard cannot be a Starter, and we do not know opponent's hand
 	show := averageShowScore(domain, opt.Keep, v)
 	crib := averageCribScore(domain, opt.Discard, v)
+	if isDealer {
+		return show + crib
+	} else {
+		return show - crib
+	}
+}
+
+func (opt DiscardOption) ExpectedValueStatic(domain Hand, isDealer bool, v GameVariant) float64 {
+	show := averageShowScore(domain, opt.Keep, v)
+	staticEVs := StaticExpectation(opt.Discard, isDealer)
+	if staticEVs == nil {
+		return 0
+	}
+	crib := staticEVs[3] // use Schell numbers
 	if isDealer {
 		return show + crib
 	} else {

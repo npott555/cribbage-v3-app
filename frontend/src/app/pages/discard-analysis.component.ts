@@ -8,7 +8,7 @@ import { AnalysisService } from '../core/services/analysis.service';
 import { CardSelectorComponent } from '../shared/card-selector/card-selector.component';
 
 @Component({
-  selector: 'app-discard-frequencies',
+  selector: 'app-expected-value',
   standalone: true,
   imports: [CardSelectorComponent, FormsModule, JsonPipe],
   template: `
@@ -17,6 +17,19 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
         <div>
           <p class="eyebrow">Select 6 cards</p>
           <h1>Discard Analysis</h1>
+        </div>
+        <div class="controls">
+          <fieldset class="analysis-strategy">
+            <legend>Analysis Method</legend>
+            <label>
+              <input type="radio" name="strategy" value="ev" [(ngModel)]="strategy">
+              Expected Value
+            </label>
+            <label>
+              <input type="radio" name="strategy" value="static" [(ngModel)]="strategy">
+              Static Tables
+            </label>
+          </fieldset>
         </div>
         <label class="toggle">
           <input type="checkbox" [(ngModel)]="isDealer">
@@ -42,9 +55,10 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
     </section>
   `,
 })
-export class DiscardFrequenciesComponent {
+export class ExpectedValueComponent {
   selectedCards: Card[] = [];
   isDealer = true;
+  strategy: string = 'ev';
   loading = false;
   result?: EvResult;
 
@@ -57,7 +71,11 @@ export class DiscardFrequenciesComponent {
 
   submit(): void {
     this.loading = true;
-    this.analysis.analyzeDiscard({ cards: this.selectedCards, isDealer: this.isDealer }).subscribe({
+    this.analysis.analyzeDiscard({ 
+      cards: this.selectedCards, 
+      isDealer: this.isDealer,
+      strategy: this.strategy
+    }).subscribe({
       next: (result) => {
         this.result = result;
         this.loading = false;

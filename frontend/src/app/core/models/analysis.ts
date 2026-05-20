@@ -3,6 +3,7 @@ import { Card } from './card';
 export interface DiscardRequest {
   cards: Card[];
   isDealer: boolean;
+  strategy: string;
 }
 
 export interface ScoreRequest {

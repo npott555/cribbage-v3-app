@@ -10,6 +10,7 @@ type Card struct {
 type DiscardRequest struct {
 	Cards    []Card `json:"cards"`
 	IsDealer bool   `json:"isDealer"`
+	Strategy string `json:"strategy"`
 }
 
 type ScoreRequest struct {

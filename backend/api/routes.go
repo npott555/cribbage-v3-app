@@ -35,7 +35,7 @@ func analyzeDiscard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, engine.AnalyzeDiscard(hand, req.IsDealer))
+	writeJSON(w, http.StatusOK, engine.AnalyzeDiscard(hand, req.IsDealer, req.Strategy))
 }
 
 func analyzeScore(w http.ResponseWriter, r *http.Request) {
