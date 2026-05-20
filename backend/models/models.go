@@ -19,11 +19,11 @@ type ScoreRequest struct {
 }
 
 type DiscardOptionResult struct {
-	Keep     []Card  `json:"keep"`
-	Discard  []Card  `json:"discard"`
 	Expected float64 `json:"expected"`
 	Min      int     `json:"min"`
 	Max      int     `json:"max"`
+	Keep     []Card  `json:"keep"`
+	Discard  []Card  `json:"discard"`
 }
 
 type EvResult struct {
