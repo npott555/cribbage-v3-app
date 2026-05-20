@@ -41,6 +41,7 @@ const suits: Array<{ suit: Card['suit']; label: string; short: string }> = [
               class="card-button"
               [class.red]="suit.suit === 'diamonds' || suit.suit === 'hearts'"
               [class.selected]="isSelected(card)"
+              [class.highlighted]="isHighlighted(card)"
               [disabled]="!isSelected(card) && selected.length >= maxSelected"
               (click)="toggle(card)"
               [attr.aria-pressed]="isSelected(card)"
@@ -97,6 +98,12 @@ const suits: Array<{ suit: Card['suit']; label: string; short: string }> = [
       background: #eaf3fb;
     }
 
+    .card-button.highlighted {
+      border-color: #d97706;
+      box-shadow: inset 0 0 0 2px #d97706;
+      background: #fff4d6;
+    }
+
     .card-button:disabled {
       cursor: not-allowed;
       opacity: 0.3;
@@ -123,6 +130,7 @@ const suits: Array<{ suit: Card['suit']; label: string; short: string }> = [
 export class CardSelectorComponent {
   @Input({ required: true }) selected: Card[] = [];
   @Input() maxSelected = 6;
+  @Input() highlightedCardCode?: string;
   @Output() selectedChange = new EventEmitter<Card[]>();
 
   readonly ranks = ranks;
@@ -134,6 +142,10 @@ export class CardSelectorComponent {
 
   isSelected(card: Card): boolean {
     return this.selected.some((selected) => selected.code === card.code);
+  }
+
+  isHighlighted(card: Card): boolean {
+    return this.highlightedCardCode === card.code;
   }
 
   toggle(card: Card): void {

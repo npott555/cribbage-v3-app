@@ -15,7 +15,7 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
     <section class="page-panel">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">Counting points in the Show</p>
+          <p class="eyebrow">Select 4 cards and the Starter</p>
           <h1>Score Hand</h1>
         </div>
         <label class="toggle">
@@ -24,7 +24,11 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
         </label>
       </div>
 
-      <app-card-selector [(selected)]="selectedCards" [maxSelected]="5" />
+      <app-card-selector
+        [(selected)]="selectedCards"
+        [maxSelected]="5"
+        [highlightedCardCode]="cutCardCode"
+      />
 
       <div class="actions">
         <span>{{ selectedCards.length }} / 5 selected</span>
@@ -49,6 +53,10 @@ export class ScoreHandComponent {
   result?: ScoreResult;
 
   constructor(private readonly analysis: AnalysisService) {}
+
+  get cutCardCode(): string | undefined {
+    return this.selectedCards.length === 5 ? this.selectedCards[4].code : undefined;
+  }
 
   clear(): void {
     this.selectedCards = [];
