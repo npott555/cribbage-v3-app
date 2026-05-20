@@ -1,0 +1,60 @@
+package models
+
+type Card struct {
+	Rank  string `json:"rank"`
+	Suit  string `json:"suit"`
+	Value int    `json:"value"`
+	Code  string `json:"code"`
+}
+
+type DiscardRequest struct {
+	Cards    []Card `json:"cards"`
+	IsDealer bool   `json:"isDealer"`
+}
+
+type ScoreRequest struct {
+	Cards  []Card `json:"cards"`
+	Cut    Card   `json:"cut"`
+	IsCrib bool   `json:"isCrib"`
+}
+
+type DiscardOptionResult struct {
+	Keep     []Card  `json:"keep"`
+	Discard  []Card  `json:"discard"`
+	Expected float64 `json:"expected"`
+	Min      int     `json:"min"`
+	Max      int     `json:"max"`
+}
+
+type EvResult struct {
+	Description string                `json:"description"`
+	IsDealer    bool                  `json:"isDealer"`
+	Cards       []Card                `json:"cards"`
+	Options     []DiscardOptionResult `json:"options"`
+}
+
+type ScoreBreakdown struct {
+	Fifteens int `json:"fifteens"`
+	Pairs    int `json:"pairs"`
+	Runs     int `json:"runs"`
+	Flush    int `json:"flush"`
+	Nobs     int `json:"nobs"`
+	Total    int `json:"total"`
+}
+
+type ScoreResult struct {
+	Cards       []Card         `json:"cards"`
+	Cut         Card           `json:"cut"`
+	IsCrib      bool           `json:"isCrib"`
+	Breakdown   ScoreBreakdown `json:"breakdown"`
+	Mock        bool           `json:"mock"`
+	Description string         `json:"description"`
+}
+
+type HealthResponse struct {
+	Status string `json:"status"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error"`
+}
