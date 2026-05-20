@@ -28,6 +28,9 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
 
       <div class="actions">
         <span>{{ selectedCards.length }} / 5 selected</span>
+        <button type="button" class="secondary" (click)="clear()" [disabled]="selectedCards.length === 0 || loading">
+          Clear
+        </button>
         <button type="button" (click)="submit()" [disabled]="selectedCards.length !== 5 || loading">
           Score
         </button>
@@ -46,6 +49,11 @@ export class ScoreHandComponent {
   result?: ScoreResult;
 
   constructor(private readonly analysis: AnalysisService) {}
+
+  clear(): void {
+    this.selectedCards = [];
+    this.result = undefined;
+  }
 
   submit(): void {
     const [first, second, third, fourth, cut] = this.selectedCards;

@@ -28,8 +28,11 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
 
       <div class="actions">
         <span>{{ selectedCards.length }} / 6 selected</span>
+        <button type="button" class="secondary" (click)="clear()" [disabled]="selectedCards.length === 0 || loading">
+          Clear
+        </button>
         <button type="button" (click)="submit()" [disabled]="selectedCards.length !== 6 || loading">
-          Analyze
+          All Possible Discards
         </button>
       </div>
 
@@ -46,6 +49,11 @@ export class DiscardFrequenciesComponent {
   result?: EvResult;
 
   constructor(private readonly analysis: AnalysisService) {}
+
+  clear(): void {
+    this.selectedCards = [];
+    this.result = undefined;
+  }
 
   submit(): void {
     this.loading = true;
