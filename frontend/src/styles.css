@@ -120,6 +120,80 @@ pre {
   white-space: pre-wrap;
 }
 
+.recommendations {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.recommendations h2 {
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+}
+
+.recommendations table {
+  border-collapse: collapse;
+  width: auto;
+}
+
+.recommendations th,
+.recommendations td {
+  border-bottom: 1px solid #d9dee7;
+  padding: 10px;
+  text-align: left;
+}
+
+.recommendations th {
+  background: #f4f6f8;
+  color: #5d6471;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.recommendations td:nth-child(n + 3) {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-text {
+  display: inline-block;
+  font-weight: 700;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.card-text.red {
+  color: #b42432;
+}
+
+.score-summary {
+  border-collapse: collapse;
+  margin-top: 20px;
+  width: auto;
+}
+
+.score-summary th,
+.score-summary td {
+  border-bottom: 1px solid #d9dee7;
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.score-summary th {
+  background: #f4f6f8;
+  color: #5d6471;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.score-summary .cut-card {
+  margin-right: 0;
+}
+
+.score-summary ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
 @media (max-width: 720px) {
   .app-shell {
     padding: 12px;

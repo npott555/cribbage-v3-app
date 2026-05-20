@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { Card, suitSymbols } from '../../core/models/card';
 
 const ranks = [
@@ -28,7 +27,7 @@ const suits: Array<{ suit: Card['suit']; label: string; short: string }> = [
 @Component({
   selector: 'app-card-selector',
   standalone: true,
-  imports: [NgClass],
+  imports: [],
   template: `
     <div class="deck" [style.--deck-columns]="13">
       @for (suit of suits; track suit.suit) {

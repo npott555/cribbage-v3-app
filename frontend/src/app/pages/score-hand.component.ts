@@ -25,7 +25,8 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
       </div>
 
       <app-card-selector
-        [(selected)]="selectedCards"
+        [selected]="selectedCards"
+        (selectedChange)="updateSelectedCards($event)"
         [maxSelected]="5"
         [highlightedCardCode]="cutCardCode"
       />
@@ -98,6 +99,11 @@ export class ScoreHandComponent {
   clearResult(): void {
     this.result = undefined;
     this.viewMode = 'json';
+  }
+
+  updateSelectedCards(cards: Card[]): void {
+    this.selectedCards = cards;
+    this.clearResult();
   }
 
   showScore(): void {
