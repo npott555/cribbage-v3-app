@@ -104,3 +104,212 @@ type RuleFlags struct {
 	ExtraPlayHands []Hand
 	MinimumFlush   int
 }
+
+func GameVariantFromID(id string) (GameVariant, bool) {
+	if id == "" {
+		return GameVariant{Type: GameStandard}.Normalize(), true
+	}
+	gameType, ok := gameTypesByID[id]
+	if !ok {
+		return GameVariant{}, false
+	}
+	return GameVariant{Type: gameType}.Normalize(), true
+}
+
+func (g GameVariant) Normalize() GameVariant {
+	g.NumPlayers = 2
+	g.TargetScore = 121
+	g.NumPiles = 20
+	g.Rules.PileLimit = 31
+	g.ScoreStrategy = ScoreCribbage
+	g.Rules.MinimumFlush = 4
+
+	switch g.Type {
+	case GameStandard:
+		g.DealToPlayers = 6
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+	case Game5Card:
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+		g.Rules.OnePile = true
+		g.TargetScore = 61
+	case Game7Card:
+		g.DealToPlayers = 7
+		g.DiscardFromPlayers = 2
+		g.DealToCrib = 1
+		g.CribSize = 5
+		g.TargetScore = 181
+	case Game9Card:
+		g.DealToPlayers = 9
+		g.DiscardFromPlayers = 3
+		g.CribSize = 6
+		g.TargetScore = 363
+	case Game3PlayerType1:
+		g.NumPlayers = 3
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.DealToCrib = 1
+		g.CribSize = 4
+	case Game3PlayerType2:
+		g.NumPlayers = 3
+		g.DealToPlayers = 6
+		g.DiscardFromPlayers = 2
+		g.BurnFromCrib = 2
+		g.CribSize = 4
+	case Game4Player:
+		g.NumPlayers = 4
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.CribSize = 4
+	case Game5Player:
+		g.NumPlayers = 5
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.BurnFromCrib = 1
+		g.CribSize = 4
+	case Game6Player:
+		g.NumPlayers = 6
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.BurnFromCrib = 2
+		g.CribSize = 4
+	case GameNoDiscard:
+		g.DealToPlayers = 4
+		g.DiscardFromPlayers = 0
+		g.DealToCrib = 4
+		g.CribSize = 4
+	case GameShotgun:
+		g.DealToPlayers = 4
+		g.DiscardFromPlayers = 0
+		g.CribSize = 0
+		g.TargetScore = 31
+		g.Rules.SkipShow = true
+	case GameSoloType1, GameSoloType2:
+		g.NumPlayers = 1
+		g.DealToPlayers = 6
+		g.DiscardFromPlayers = 2
+		if g.Type == GameSoloType2 {
+			g.DealToCrib = 2
+		}
+		g.CribSize = 4
+	case Game8Card:
+		g.DealToPlayers = 8
+		g.BurnFromPlayers = 2
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+	case Game41:
+		g.DealToPlayers = 6
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+		g.ScoreStrategy = ScoreCribbage41
+		g.Rules.OnePile = true
+		g.Rules.PileLimit = 41
+	case Game10CardType1, Game10CardType2, Game10CardType3:
+		g.DealToPlayers = 10
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+	case GameCanadian:
+		g.NumPlayers = 4
+		g.DealToPlayers = 10
+		g.DiscardFromPlayers = 1
+		g.CribSize = 4
+	case Game2Team2Player:
+		g.NumPlayers = 4
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.CribSize = 4
+	case Game2Team3Player, Game3Team2Player:
+		g.NumPlayers = 6
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.BurnFromCrib = 2
+		g.CribSize = 4
+		g.TargetScore = 181
+	case Game3Team3Player:
+		g.NumPlayers = 9
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 1
+		g.BurnFromCrib = 3
+		g.CribSize = 6
+		g.TargetScore = 363
+	case GameNoddy:
+		g.DealToPlayers = 3
+		g.CribSize = 0
+		g.TargetScore = 31
+		g.ScoreStrategy = ScoreNoddy
+		g.Rules.MinimumFlush = 3
+		g.Rules.OnePile = true
+	case GameNoddy4Card:
+		g.DealToPlayers = 4
+		g.CribSize = 0
+		g.TargetScore = 61
+		g.ScoreStrategy = ScoreNoddy4Card
+		g.Rules.MinimumFlush = 3
+		g.Rules.OnePile = true
+	case GameNoddy5Card:
+		g.DealToPlayers = 5
+		g.BurnFromPlayers = 2
+		g.CribSize = 0
+		g.TargetScore = 61
+		g.ScoreStrategy = ScoreNoddy
+		g.Rules.MinimumFlush = 3
+		g.Rules.OnePile = true
+	case GameNoddyCrib:
+		g.DealToPlayers = 5
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+		g.TargetScore = 61
+		g.ScoreStrategy = ScoreNoddy
+		g.Rules.MinimumFlush = 3
+	case GameCostly:
+		g.DealToPlayers = 3
+		g.CribSize = 0
+		g.ScoreStrategy = ScoreCostly
+	case GameCheating:
+		g.DealToPlayers = 6
+		g.DiscardFromPlayers = 2
+		g.CribSize = 4
+	}
+
+	if g.CribSize == 0 {
+		g.Rules.SkipCrib = true
+	}
+	g.Rules.Skunk = g.TargetScore - 31
+	g.Rules.DoubleSkunk = g.TargetScore - 61
+
+	return g
+}
+
+var gameTypesByID = map[string]GameType{
+	"standard":       GameStandard,
+	"5-card":         Game5Card,
+	"7-card":         Game7Card,
+	"9-card":         Game9Card,
+	"3-player-5":     Game3PlayerType1,
+	"3-player-6":     Game3PlayerType2,
+	"4-player":       Game4Player,
+	"5-player":       Game5Player,
+	"6-player":       Game6Player,
+	"cheating":       GameCheating,
+	"no-discard":     GameNoDiscard,
+	"shotgun":        GameShotgun,
+	"solo-1":         GameSoloType1,
+	"solo-2":         GameSoloType2,
+	"8-card":         Game8Card,
+	"41":             Game41,
+	"10-card-1":      Game10CardType1,
+	"10-card-2":      Game10CardType2,
+	"10-card-3":      Game10CardType3,
+	"canadian":       GameCanadian,
+	"2-team-2":       Game2Team2Player,
+	"2-team-3":       Game2Team3Player,
+	"3-team-2":       Game3Team2Player,
+	"3-team-3":       Game3Team3Player,
+	"noddy":          GameNoddy,
+	"noddy-4":        GameNoddy4Card,
+	"noddy-5":        GameNoddy5Card,
+	"noddy-crib":     GameNoddyCrib,
+	"costly-colours": GameCostly,
+}
