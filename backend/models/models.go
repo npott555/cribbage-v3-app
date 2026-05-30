@@ -8,15 +8,17 @@ type Card struct {
 }
 
 type DiscardRequest struct {
-	Cards    []Card `json:"cards"`
-	IsDealer bool   `json:"isDealer"`
-	Strategy string `json:"strategy"`
+	Cards       []Card `json:"cards"`
+	IsDealer    bool   `json:"isDealer"`
+	Strategy    string `json:"strategy"`
+	GameVariant string `json:"gameVariant"`
 }
 
 type ScoreRequest struct {
-	Cards  []Card `json:"cards"`
-	Cut    Card   `json:"cut"`
-	IsCrib bool   `json:"isCrib"`
+	Cards       []Card `json:"cards"`
+	Cut         Card   `json:"cut"`
+	IsCrib      bool   `json:"isCrib"`
+	GameVariant string `json:"gameVariant"`
 }
 
 type DiscardOptionResult struct {

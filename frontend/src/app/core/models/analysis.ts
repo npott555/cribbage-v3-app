@@ -4,12 +4,14 @@ export interface DiscardRequest {
   cards: Card[];
   isDealer: boolean;
   strategy: string;
+  gameVariant: string;
 }
 
 export interface ScoreRequest {
   cards: Card[];
   cut: Card;
   isCrib: boolean;
+  gameVariant: string;
 }
 
 export interface DiscardOptionResult {
