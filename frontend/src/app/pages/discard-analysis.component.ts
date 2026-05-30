@@ -21,13 +21,15 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
         <div class="controls">
           <fieldset class="analysis-strategy">
             <legend>Analysis Method</legend>
-            <label>
-              <input type="radio" name="strategy" value="ev" [(ngModel)]="strategy" (ngModelChange)="clearResult()">
-              Expected Value
+            <label title="Only count immediate points from your discard">
+              <input type="radio" name="strategy" value="ev"
+              [(ngModel)]="strategy" (ngModelChange)="clearResult()">
+              Half Crib (Known)
             </label>
-            <label>
-              <input type="radio" name="strategy" value="static" [(ngModel)]="strategy" (ngModelChange)="clearResult()">
-              Static Tables
+            <label title="Use Schell's discard table to model a typical crib">
+              <input type="radio" name="strategy" value="static"
+              [(ngModel)]="strategy" (ngModelChange)="clearResult()">
+              Full Crib (Unknown)
             </label>
           </fieldset>
         </div>
