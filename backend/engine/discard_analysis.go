@@ -10,15 +10,10 @@ type DiscardOption struct {
 	Discard Hand
 }
 
-func AnalyzeDiscard(hand Hand, isDealer bool, strategy string) models.EvResult {
+func AnalyzeDiscard(hand Hand, isDealer bool, strategy string, v GameVariant) models.EvResult {
 	options := hand.Split(4)
 	domain := Difference(Hand(NewDeck()), hand)
 	results := make([]models.DiscardOptionResult, len(options))
-	v := GameVariant{
-		Type:          GameStandard,
-		ScoreStrategy: ScoreCribbage,
-		Rules:         RuleFlags{MinimumFlush: 4},
-	}
 
 	for i, option := range options {
 		ev := option.ExpectedValue(domain, isDealer, v)
