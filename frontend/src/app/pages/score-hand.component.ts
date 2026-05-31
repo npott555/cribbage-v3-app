@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Card, formatCard } from '../core/models/card';
 import { ScoreResult } from '../core/models/analysis';
 import { AnalysisService } from '../core/services/analysis.service';
+import { GameVariantService } from '../core/services/game-variant.service';
 import { CardSelectorComponent } from '../shared/card-selector/card-selector.component';
 
 @Component({
@@ -85,7 +86,10 @@ export class ScoreHandComponent {
   viewMode: 'json' | 'score' = 'json';
   result?: ScoreResult;
 
-  constructor(private readonly analysis: AnalysisService) {}
+  constructor(
+    private readonly analysis: AnalysisService,
+    private readonly gameVariants: GameVariantService,
+  ) {}
 
   get cutCardCode(): string | undefined {
     return this.selectedCards.length === 5 ? this.selectedCards[4].code : undefined;
@@ -134,6 +138,7 @@ export class ScoreHandComponent {
       cards: [first, second, third, fourth],
       cut,
       isCrib: this.isCrib,
+      gameVariant: this.gameVariants.selected,
     }).subscribe({
       next: (result) => {
         this.result = result;

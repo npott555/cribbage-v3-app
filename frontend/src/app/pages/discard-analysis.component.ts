@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Card, formatCard } from '../core/models/card';
 import { EvResult } from '../core/models/analysis';
 import { AnalysisService } from '../core/services/analysis.service';
+import { GameVariantService } from '../core/services/game-variant.service';
 import { CardSelectorComponent } from '../shared/card-selector/card-selector.component';
 
 @Component({
@@ -106,7 +107,10 @@ export class ExpectedValueComponent {
   viewMode: 'json' | 'summary' = 'json';
   result?: EvResult;
 
-  constructor(private readonly analysis: AnalysisService) {}
+  constructor(
+    private readonly analysis: AnalysisService,
+    private readonly gameVariants: GameVariantService,
+  ) {}
 
   clear(): void {
     this.selectedCards = [];
@@ -145,7 +149,8 @@ export class ExpectedValueComponent {
     this.analysis.analyzeDiscard({ 
       cards: this.selectedCards, 
       isDealer: this.isDealer,
-      strategy: this.strategy
+      strategy: this.strategy,
+      gameVariant: this.gameVariants.selected,
     }).subscribe({
       next: (result) => {
         this.result = result;
