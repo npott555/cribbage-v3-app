@@ -28,6 +28,11 @@ func analyzeDiscard(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "discard analysis requires exactly 6 cards")
 		return
 	}
+	variant, ok := requestVariant(req.GameVariant)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "unknown game variant")
+		return
+	}
 
 	hand, err := engine.HandFromModels(req.Cards)
 	if err != nil {
@@ -35,7 +40,7 @@ func analyzeDiscard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, engine.AnalyzeDiscard(hand, req.IsDealer, req.Strategy))
+	writeJSON(w, http.StatusOK, engine.AnalyzeDiscard(hand, req.IsDealer, req.Strategy, variant))
 }
 
 func analyzeScore(w http.ResponseWriter, r *http.Request) {
@@ -48,8 +53,13 @@ func analyzeScore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "score requires 4 hand cards plus a cut card, or 5 selected cards using the final card as cut")
 		return
 	}
+	variant, ok := requestVariant(req.GameVariant)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "unknown game variant")
+		return
+	}
 
-	// Pull Cards and Cut from request, fallback to [:4] and [4]
+	// Pull (Cards and Cut) from request, fallback to ([:4] and [4])
 	cards := req.Cards
 	cut := req.Cut
 	if len(cards) == 5 {
@@ -67,7 +77,7 @@ func analyzeScore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	count := hand.CribbageCount(cutCard, req.IsCrib, 4)
+	count := hand.ShowCount(cutCard, req.IsCrib, variant)
 	writeJSON(w, http.StatusOK, models.ScoreResult{
 		Cards:       hand.ToModels(),
 		Cut:         cutCard.ToModel(),
@@ -77,6 +87,10 @@ func analyzeScore(w http.ResponseWriter, r *http.Request) {
 		Total:       count.TotalPoints(),
 		Description: "Score for Hand of 4 Cards plus Starter",
 	})
+}
+
+func requestVariant(id string) (engine.GameVariant, bool) {
+	return engine.GameVariantFromID(id)
 }
 
 func writeJSON(w http.ResponseWriter, status int, value any) {

@@ -18,9 +18,17 @@ type CribbageCount struct {
 
 // Score as a hand or crib, using the cut Card and Variant's rules
 func (h Hand) Score(cut Card, isCrib bool, v GameVariant) int {
+	return h.ShowCount(cut, isCrib, v).TotalPoints()
+}
+
+func (h Hand) ShowCount(cut Card, isCrib bool, v GameVariant) CribbageCount {
 	switch v.ScoreStrategy {
+	case ScoreNoddy, ScoreNoddy4Card:
+		return h.NoddyCount(cut, v)
+	case ScoreCostly:
+		return h.CostlyCount(cut)
 	default:
-		return h.CribbageCount(cut, isCrib, v.Rules.MinimumFlush).TotalPoints()
+		return h.CribbageCount(cut, isCrib, v.Rules.MinimumFlush)
 	}
 }
 
@@ -40,6 +48,55 @@ func (h Hand) CribbageCount(cut Card, isCrib bool, minFlush int) CribbageCount {
 			f, ok := rf.toScoreFeature(ScoreCribbage)
 			// ignore invalid or worthless features
 			if ok {
+				features = append(features, f)
+			}
+		}
+	}
+	return CribbageCount{Features: features}
+}
+
+func (h Hand) NoddyCount(cut Card, v GameVariant) CribbageCount {
+	raw := []RawFeature{h.FifteenFeature(cut)}
+	if v.ScoreStrategy != ScoreNoddy4Card {
+		// pagat has no sum points in 4-Card Noddy
+		raw = append(raw, h.SumFeatures(cut, 25, false)...)
+		raw = append(raw, h.SumFeatures(cut, 31, false)...)
+	}
+	raw = append(raw, h.RunFeature(cut))
+	pair, ok := MergePairs(h.PairFeatures(cut))
+	if ok {
+		raw = append(raw, pair...)
+	}
+	raw = append(raw, h.FlushFeature(cut, false, v.Rules.MinimumFlush))
+	raw = append(raw, h.KnaveNoddyFeature(cut))
+
+	features := []ScoreFeature{}
+	for _, rf := range raw {
+		if rf.Amount > 0 {
+			if f, ok := rf.toScoreFeature(v.ScoreStrategy); ok {
+				features = append(features, f)
+			}
+		}
+	}
+	return CribbageCount{Features: features}
+}
+
+func (h Hand) CostlyCount(cut Card) CribbageCount {
+	raw := h.SumFeatures(cut, 15, false)
+	raw = append(raw, h.SumFeatures(cut, 25, true)...)
+	raw = append(raw, h.SumFeatures(cut, 31, true)...)
+	// 2,J matching cut suit is 4 to holder, otherwise 2 to holder
+	raw = append(raw, h.JackDeuceFeatures(cut)...)
+	raw = append(raw, h.ColoursFeature(cut))
+	pair, ok := MergePairs(h.PairFeatures(cut))
+	if ok {
+		raw = append(raw, pair...)
+	}
+
+	features := []ScoreFeature{}
+	for _, rf := range raw {
+		if rf.Amount > 0 {
+			if f, ok := rf.toScoreFeature(ScoreCostly); ok {
 				features = append(features, f)
 			}
 		}
