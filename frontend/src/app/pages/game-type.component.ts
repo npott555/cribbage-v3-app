@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { GAME_VARIANT_OPTIONS, GameVariantOption } from '../core/models/game-variant';
+import { GameVariantOption } from '../core/models/game-variant';
 import { GameVariantService } from '../core/services/game-variant.service';
 
 @Component({
@@ -42,11 +42,21 @@ import { GameVariantService } from '../core/services/game-variant.service';
     </section>
   `,
 })
-export class GameTypeComponent {
-  readonly options: GameVariantOption[] = GAME_VARIANT_OPTIONS;
+export class GameTypeComponent implements OnInit {
+  options: GameVariantOption[] = this.gameVariants.all;
   selected = this.gameVariants.selected;
 
   constructor(private readonly gameVariants: GameVariantService) {}
+
+  ngOnInit(): void {
+    this.gameVariants.loadVariants().subscribe({
+      next: () => {
+        this.options = this.gameVariants.all;
+        this.selected = this.gameVariants.selected;
+      },
+      error: () => {},
+    });
+  }
 
   select(id: string): void {
     this.gameVariants.setSelected(id);
