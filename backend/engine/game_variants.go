@@ -129,7 +129,7 @@ func GameVariantSummaries() []models.GameVariantSummary {
 			Description:        option.Description,
 			DealToPlayers:      variant.DealToPlayers,
 			DiscardFromPlayers: variant.DiscardFromPlayers,
-			HandSize:           option.handSize(variant),
+			HandSize:           HandSize(variant),
 		}
 	}
 	return summaries
@@ -309,10 +309,7 @@ type gameVariantOption struct {
 	HandSize    int
 }
 
-func (option gameVariantOption) handSize(variant GameVariant) int {
-	if option.HandSize > 0 {
-		return option.HandSize
-	}
+func HandSize(variant GameVariant) int {
 	return variant.DealToPlayers - variant.DiscardFromPlayers - variant.BurnFromPlayers
 }
 

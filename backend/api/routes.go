@@ -4,6 +4,7 @@ import (
 	"cribbage-v3/backend/engine"
 	"cribbage-v3/backend/models"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 )
@@ -54,22 +55,24 @@ func analyzeScore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid JSON request")
 		return
 	}
-	if len(req.Cards) != 4 && len(req.Cards) != 5 {
-		writeError(w, http.StatusBadRequest, "score requires 4 hand cards plus a cut card, or 5 selected cards using the final card as cut")
-		return
-	}
 	variant, ok := requestVariant(req.GameVariant)
 	if !ok {
 		writeError(w, http.StatusBadRequest, "unknown game variant")
 		return
 	}
-
+	// check for n or n+1 cards in the request to match GameVariant
+	size := engine.HandSize(variant.Normalize())
+	if len(req.Cards) != size && len(req.Cards) != size+1 {
+		m := fmt.Sprintf("score can be only requested by (%d Cards, Cut) or (%d Cards) and the final card is assumed as cut", size, size+1)
+		writeError(w, http.StatusBadRequest, m)
+		return
+	}
 	// Pull (Cards and Cut) from request, fallback to ([:4] and [4])
 	cards := req.Cards
 	cut := req.Cut
-	if len(cards) == 5 {
-		cut = cards[4]
-		cards = cards[:4]
+	if len(cards) == size+1 {
+		cards = cards[:size]
+		cut = cards[size]
 	}
 	hand, err := engine.HandFromModels(cards)
 	if err != nil {
@@ -90,7 +93,7 @@ func analyzeScore(w http.ResponseWriter, r *http.Request) {
 		Breakdown:   count.ScoreBreakdown().ToModel(),
 		Notes:       strings.Split(count.ScoringNote(), "; "),
 		Total:       count.TotalPoints(),
-		Description: "Score for Hand of 4 Cards plus Starter",
+		Description: fmt.Sprintf("Score for Hand of %d Cards plus Starter", size),
 	})
 }
 
