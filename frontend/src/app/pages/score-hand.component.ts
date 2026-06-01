@@ -16,7 +16,7 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
     <section class="page-panel">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">Select 4 cards and the Starter</p>
+          <p class="eyebrow">Select {{ gameVariants.selectedOption.handSize }} cards and the Starter</p>
           <h1>Score Hand</h1>
         </div>
         <label class="toggle">
@@ -28,19 +28,19 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
       <app-card-selector
         [selected]="selectedCards"
         (selectedChange)="updateSelectedCards($event)"
-        [maxSelected]="5"
+        [maxSelected]="scoreCardCount"
         [highlightedCardCode]="cutCardCode"
       />
 
       <div class="actions">
-        <span>{{ selectedCards.length }} / 5 selected</span>
+        <span>{{ selectedCards.length }} / {{ scoreCardCount }} selected</span>
         <button type="button" class="secondary" (click)="clear()" [disabled]="selectedCards.length === 0 || loading">
           Clear
         </button>
-        <button type="button" (click)="showScore()" [disabled]="selectedCards.length !== 5 || loading">
+        <button type="button" (click)="showScore()" [disabled]="selectedCards.length !== scoreCardCount || loading">
           Score
         </button>
-        <button type="button" (click)="submit()" [disabled]="selectedCards.length !== 5 || loading">
+        <button type="button" (click)="submit()" [disabled]="selectedCards.length !== scoreCardCount || loading">
           JSON
         </button>
       </div>
@@ -88,11 +88,17 @@ export class ScoreHandComponent {
 
   constructor(
     private readonly analysis: AnalysisService,
-    private readonly gameVariants: GameVariantService,
+    readonly gameVariants: GameVariantService,
   ) {}
 
+  get scoreCardCount(): number {
+    return this.gameVariants.selectedOption.handSize + 1;
+  }
+
   get cutCardCode(): string | undefined {
-    return this.selectedCards.length === 5 ? this.selectedCards[4].code : undefined;
+    return this.selectedCards.length === this.scoreCardCount
+      ? this.selectedCards[this.scoreCardCount - 1].code
+      : undefined;
   }
 
   clear(): void {
@@ -131,11 +137,13 @@ export class ScoreHandComponent {
   }
 
   private score(viewMode: 'json' | 'score'): void {
-    const [first, second, third, fourth, cut] = this.selectedCards;
+    const handSize = this.gameVariants.selectedOption.handSize;
+    const cards = this.selectedCards.slice(0, handSize);
+    const cut = this.selectedCards[handSize];
     this.loading = true;
     this.viewMode = viewMode;
     this.analysis.scoreHand({
-      cards: [first, second, third, fourth],
+      cards,
       cut,
       isCrib: this.isCrib,
       gameVariant: this.gameVariants.selected,
