@@ -28,19 +28,19 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
       <app-card-selector
         [selected]="selectedCards"
         (selectedChange)="updateSelectedCards($event)"
-        [maxSelected]="scoreCardCount"
+        [maxSelected]="selectCount"
         [highlightedCardCode]="cutCardCode"
       />
 
       <div class="actions">
-        <span>{{ selectedCards.length }} / {{ scoreCardCount }} selected</span>
+        <span>{{ selectedCards.length }} / {{ selectCount }} selected</span>
         <button type="button" class="secondary" (click)="clear()" [disabled]="selectedCards.length === 0 || loading">
           Clear
         </button>
-        <button type="button" (click)="showScore()" [disabled]="selectedCards.length !== scoreCardCount || loading">
+        <button type="button" (click)="showScore()" [disabled]="selectedCards.length !== selectCount || loading">
           Score
         </button>
-        <button type="button" (click)="submit()" [disabled]="selectedCards.length !== scoreCardCount || loading">
+        <button type="button" (click)="submit()" [disabled]="selectedCards.length !== selectCount || loading">
           JSON
         </button>
       </div>
@@ -91,13 +91,13 @@ export class ScoreHandComponent {
     readonly gameVariants: GameVariantService,
   ) {}
 
-  get scoreCardCount(): number {
+  get selectCount(): number {
     return this.gameVariants.selectedOption.handSize + 1;
   }
 
   get cutCardCode(): string | undefined {
-    return this.selectedCards.length === this.scoreCardCount
-      ? this.selectedCards[this.scoreCardCount - 1].code
+    return this.selectedCards.length === this.selectCount
+      ? this.selectedCards[this.selectCount - 1].code
       : undefined;
   }
 
