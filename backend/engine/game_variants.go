@@ -1,5 +1,7 @@
 package engine
 
+import "cribbage-v3/backend/models"
+
 /*
 Variants of Cribbage are split into:
 - core configuration
@@ -114,6 +116,23 @@ func GameVariantFromID(id string) (GameVariant, bool) {
 		return GameVariant{}, false
 	}
 	return GameVariant{Type: gameType}.Normalize(), true
+}
+
+// Simplified Variant to use on frontend
+func GameVariantSummaries() []models.GameVariantSummary {
+	summaries := make([]models.GameVariantSummary, len(gameVariantOptions))
+	for i, option := range gameVariantOptions {
+		variant := GameVariant{Type: option.Type}.Normalize()
+		summaries[i] = models.GameVariantSummary{
+			ID:                 option.ID,
+			Label:              option.Label,
+			Description:        option.Description,
+			DealToPlayers:      variant.DealToPlayers,
+			DiscardFromPlayers: variant.DiscardFromPlayers,
+			HandSize:           option.handSize(variant),
+		}
+	}
+	return summaries
 }
 
 func (g GameVariant) Normalize() GameVariant {
@@ -282,34 +301,57 @@ func (g GameVariant) Normalize() GameVariant {
 	return g
 }
 
-var gameTypesByID = map[string]GameType{
-	"standard":       GameStandard,
-	"5-card":         Game5Card,
-	"7-card":         Game7Card,
-	"9-card":         Game9Card,
-	"3-player-5":     Game3PlayerType1,
-	"3-player-6":     Game3PlayerType2,
-	"4-player":       Game4Player,
-	"5-player":       Game5Player,
-	"6-player":       Game6Player,
-	"cheating":       GameCheating,
-	"no-discard":     GameNoDiscard,
-	"shotgun":        GameShotgun,
-	"solo-1":         GameSoloType1,
-	"solo-2":         GameSoloType2,
-	"8-card":         Game8Card,
-	"41":             Game41,
-	"10-card-1":      Game10CardType1,
-	"10-card-2":      Game10CardType2,
-	"10-card-3":      Game10CardType3,
-	"canadian":       GameCanadian,
-	"2-team-2":       Game2Team2Player,
-	"2-team-3":       Game2Team3Player,
-	"3-team-2":       Game3Team2Player,
-	"3-team-3":       Game3Team3Player,
-	"noddy":          GameNoddy,
-	"noddy-4":        GameNoddy4Card,
-	"noddy-5":        GameNoddy5Card,
-	"noddy-crib":     GameNoddyCrib,
-	"costly-colours": GameCostly,
+type gameVariantOption struct {
+	ID          string
+	Label       string
+	Description string
+	Type        GameType
+	HandSize    int
+}
+
+func (option gameVariantOption) handSize(variant GameVariant) int {
+	if option.HandSize > 0 {
+		return option.HandSize
+	}
+	return variant.DealToPlayers - variant.DiscardFromPlayers - variant.BurnFromPlayers
+}
+
+var gameVariantOptions = []gameVariantOption{
+	{ID: "standard", Label: "Standard Cribbage", Description: "121 points, deal 6, discard 2, hand of 4.", Type: GameStandard},
+	{ID: "5-card", Label: "5-Card Cribbage", Description: "61 points, deal 5, discard 2, one pile per play.", Type: Game5Card},
+	{ID: "7-card", Label: "7-Card Cribbage", Description: "181 points, deal 7, discard 2, hand of 5.", Type: Game7Card},
+	{ID: "9-card", Label: "9-Card Cribbage", Description: "363 points, deal 9, discard 3, hand of 6.", Type: Game9Card},
+	{ID: "3-player-5", Label: "3 Player (5-Card)", Description: "121 points, deal 5, discard 1, one card dealt to crib.", Type: Game3PlayerType1},
+	{ID: "3-player-6", Label: "3 Player (6-Card)", Description: "121 points, deal 6, discard 2, dealer burns 2 from crib.", Type: Game3PlayerType2},
+	{ID: "4-player", Label: "4 Player", Description: "121 points, deal 5, discard 1.", Type: Game4Player},
+	{ID: "5-player", Label: "5 Player", Description: "121 points, deal 5, discard 1, dealer burns 1 from crib.", Type: Game5Player},
+	{ID: "6-player", Label: "6 Player", Description: "121 points, deal 5, discard 1, dealer burns 2 from crib.", Type: Game6Player},
+	{ID: "no-discard", Label: "Random Cribbage", Description: "121 points, deal 4, no player discard, crib is dealt.", Type: GameNoDiscard},
+	{ID: "shotgun", Label: "Shotgun Cribbage", Description: "31 points, deal 4, no crib, show scoring skipped.", Type: GameShotgun},
+	{ID: "solo-1", Label: "Solitaire Cribbage #1", Description: "Score 2 hands and 1 crib (sequential discard).", Type: GameSoloType1},
+	{ID: "solo-2", Label: "Solitaire Cribbage #2", Description: "Score 1 hand and 1 crib, reusing starter card.", Type: GameSoloType2},
+	{ID: "8-card", Label: "8-Card Cribbage", Description: "121 points, deal 8, discard 2, burn 2, hand of 4.", Type: Game8Card},
+	{ID: "41", Label: "Cribbage 41", Description: "121 points, standard show scoring with play pile limit of 41.", Type: Game41},
+	{ID: "10-card-1", Label: "10-Card Cribbage #1", Description: "Deal 10, discard 2, keep two hands of 4.", Type: Game10CardType1, HandSize: 4},
+	{ID: "10-card-2", Label: "10-Card Cribbage #2", Description: "Play two hands of 4, show two hands of 4.", Type: Game10CardType2, HandSize: 4},
+	{ID: "10-card-3", Label: "10-Card Cribbage #3", Description: "Play 8 cards, show two hands of 4.", Type: Game10CardType3, HandSize: 4},
+	{ID: "canadian", Label: "Canadian Doubles", Description: "Four-player 10-card variant.", Type: GameCanadian, HandSize: 4},
+	{ID: "2-team-2", Label: "Doubles Cribbage", Description: "Two teams of two, using 4-player deal and discard rules.", Type: Game2Team2Player},
+	{ID: "2-team-3", Label: "Two Teams (6 Player)", Description: "Two teams of three, 181 points.", Type: Game2Team3Player},
+	{ID: "3-team-2", Label: "Three Teams (6 Player)", Description: "Three teams of two, 181 points.", Type: Game3Team2Player},
+	{ID: "3-team-3", Label: "Three Teams (9 Player)", Description: "Three teams of three, 363 points.", Type: Game3Team3Player},
+	{ID: "noddy", Label: "Noddy", Description: "31 points, deal 3, no crib, noddy scoring.", Type: GameNoddy},
+	{ID: "noddy-4", Label: "4-Card Noddy", Description: "61 points, deal 4, noddy scoring without 25/31 show sums.", Type: GameNoddy4Card},
+	{ID: "noddy-5", Label: "5-Card Noddy", Description: "61 points, deal 5, burn 2, noddy scoring.", Type: GameNoddy5Card},
+	{ID: "noddy-crib", Label: "Noddy with Crib", Description: "61 points, deal 5, discard 2, noddy scoring with crib.", Type: GameNoddyCrib},
+	{ID: "costly-colours", Label: "Costly Colours", Description: "Three-card cousin game with colour, jack, deuce, and sum scoring.", Type: GameCostly},
+	{ID: "cheating", Label: "Cheating Computer", Description: "Standard cribbage variant for computer-player experiments.", Type: GameCheating},
+}
+
+var gameTypesByID = map[string]GameType{}
+
+func init() {
+	for _, option := range gameVariantOptions {
+		gameTypesByID[option.ID] = option.Type
+	}
 }

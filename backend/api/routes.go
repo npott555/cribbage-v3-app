@@ -10,12 +10,17 @@ import (
 
 func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/health", health)
+	mux.HandleFunc("GET /api/game-variants", gameVariants)
 	mux.HandleFunc("POST /api/analyze/discard", analyzeDiscard)
 	mux.HandleFunc("POST /api/analyze/score", analyzeScore)
 }
 
 func health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, models.HealthResponse{Status: "ok"})
+}
+
+func gameVariants(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, engine.GameVariantSummaries())
 }
 
 func analyzeDiscard(w http.ResponseWriter, r *http.Request) {

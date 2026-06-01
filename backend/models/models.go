@@ -21,6 +21,15 @@ type ScoreRequest struct {
 	GameVariant string `json:"gameVariant"`
 }
 
+type GameVariantSummary struct {
+	ID                 string `json:"id"`
+	Label              string `json:"label"`
+	Description        string `json:"description"`
+	DealToPlayers      int    `json:"dealToPlayers"`
+	DiscardFromPlayers int    `json:"discardFromPlayers"`
+	HandSize           int    `json:"handSize"`
+}
+
 type DiscardOptionResult struct {
 	Expected float64 `json:"expected"`
 	Min      int     `json:"min"`
