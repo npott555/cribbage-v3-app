@@ -18,8 +18,10 @@ type RandomPlayResponse struct {
 }
 
 type PlayPhaseTestRequest struct {
-	SelectedCard *Card `json:"selectedCard,omitempty"`
-	Go           bool  `json:"go,omitempty"`
+	SelectedCard *Card     `json:"selectedCard,omitempty"`
+	Go           bool      `json:"go,omitempty"`
+	PlayState    PlayState `json:"playState"`
+	PlayHand     []Card    `json:"playHand"`
 }
 
 type PlayPhaseTestResponse struct {

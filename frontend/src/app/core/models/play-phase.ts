@@ -13,6 +13,8 @@ export interface RandomPlayResponse {
 export interface PlayPhaseSubmitRequest {
   selectedCard?: Card;
   go?: boolean;
+  playState: PlayState;
+  playHand: Card[];
 }
 
 export interface PlayPhaseSubmitResponse {

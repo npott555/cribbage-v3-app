@@ -253,9 +253,16 @@ export class PlayPhaseTestComponent implements OnInit {
     if (!this.hasSelection) {
       return;
     }
+    if (!this.randomPlay) {
+      return;
+    }
 
     this.loading = true;
-    const request = this.goSelected ? { go: true } : { selectedCard: this.selectedCard };
+    const request = {
+      ...(this.goSelected ? { go: true } : { selectedCard: this.selectedCard }),
+      playState: this.randomPlay.playState,
+      playHand: this.randomPlay.playHand,
+    };
     this.playPhase.submitPlay(request).subscribe({
       next: (response) => {
         this.response = response;

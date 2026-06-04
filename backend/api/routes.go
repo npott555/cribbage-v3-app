@@ -44,16 +44,95 @@ func submitPlayPhaseTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	selectedCard := ""
+	if (req.SelectedCard == nil && !req.Go) || (req.SelectedCard != nil && req.Go) {
+		writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+			Status:  "rejected",
+			Message: "choose exactly one card or Go",
+		})
+		return
+	}
+
+	cardPile, err := engine.HandFromModels(req.PlayState.CardPile)
+	if err != nil {
+		writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+			Status:  "rejected",
+			Message: err.Error(),
+		})
+		return
+	}
+	playHand, err := engine.HandFromModels(req.PlayHand)
+	if err != nil {
+		writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+			Status:  "rejected",
+			Message: err.Error(),
+		})
+		return
+	}
+
+	game := engine.CribbageGame{
+		Phase: engine.PhasePlay,
+		PlayState: engine.PlayState{
+			CardPile:       cardPile,
+			Sum:            req.PlayState.Sum,
+			Turn:           0,
+			LastCardPlayer: 1,
+			Passed:         []bool{false, false},
+			PileNumber:     1,
+		},
+		PlayHands: []engine.Hand{playHand, nil},
+		Variant:   engine.GameVariant{Type: engine.GameStandard}.Normalize(),
+	}
+
+	var card *engine.Card
 	if req.SelectedCard != nil {
-		selectedCard = req.SelectedCard.Code
+		parsedCard, err := engine.CardFromModel(*req.SelectedCard)
+		if err != nil {
+			writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+				Status:  "rejected",
+				Message: err.Error(),
+			})
+			return
+		}
+		card = &parsedCard
+	}
+
+	move := engine.PlayResponse{Player: game.PlayState.Turn, Card: card}
+	if err := game.ValidateMove(move); err != nil {
+		writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+			Status:       "rejected",
+			SelectedCard: selectedCardCode(req.SelectedCard),
+			Message:      err.Error(),
+		})
+		return
+	}
+	if _, err := game.ApplyPlayMove(move); err != nil {
+		writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+			Status:       "rejected",
+			SelectedCard: selectedCardCode(req.SelectedCard),
+			Message:      err.Error(),
+		})
+		return
 	}
 
 	writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
-		Status:       "ok",
-		SelectedCard: selectedCard,
-		Message:      "play accepted",
+		Status:       "accepted",
+		SelectedCard: selectedCardCode(req.SelectedCard),
+		Message:      acceptedPlayMessage(req),
 	})
+}
+
+func selectedCardCode(card *models.Card) string {
+	if card == nil {
+		return ""
+	}
+	return card.Code
+}
+
+func acceptedPlayMessage(req models.PlayPhaseTestRequest) string {
+	if req.Go {
+		return "Go accepted"
+	}
+	return "play accepted"
 }
 
 func analyzeDiscard(w http.ResponseWriter, r *http.Request) {
