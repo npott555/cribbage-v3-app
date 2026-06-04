@@ -14,6 +14,8 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/game-variants", gameVariants)
 	mux.HandleFunc("POST /api/analyze/discard", analyzeDiscard)
 	mux.HandleFunc("POST /api/analyze/score", analyzeScore)
+	mux.HandleFunc("GET /api/play-phase-test/random", randomPlayPhaseTest)
+	mux.HandleFunc("POST /api/play-phase-test/play", submitPlayPhaseTest)
 }
 
 func health(w http.ResponseWriter, r *http.Request) {
@@ -22,6 +24,36 @@ func health(w http.ResponseWriter, r *http.Request) {
 
 func gameVariants(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, engine.GameVariantSummaries())
+}
+
+func randomPlayPhaseTest(w http.ResponseWriter, r *http.Request) {
+	playState, playHand := engine.GetRandomPlay()
+	writeJSON(w, http.StatusOK, models.RandomPlayResponse{
+		PlayState: models.PlayState{
+			Sum:      playState.Sum,
+			CardPile: playState.CardPile.ToModels(),
+		},
+		PlayHand: playHand.ToModels(),
+	})
+}
+
+func submitPlayPhaseTest(w http.ResponseWriter, r *http.Request) {
+	var req models.PlayPhaseTestRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON request")
+		return
+	}
+
+	selectedCard := ""
+	if req.SelectedCard != nil {
+		selectedCard = req.SelectedCard.Code
+	}
+
+	writeJSON(w, http.StatusOK, models.PlayPhaseTestResponse{
+		Status:       "ok",
+		SelectedCard: selectedCard,
+		Message:      "play accepted",
+	})
 }
 
 func analyzeDiscard(w http.ResponseWriter, r *http.Request) {
