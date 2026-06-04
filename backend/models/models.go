@@ -7,6 +7,27 @@ type Card struct {
 	Code  string `json:"code"`
 }
 
+type PlayState struct {
+	Sum      int    `json:"sum"`
+	CardPile []Card `json:"cardPile"`
+}
+
+type RandomPlayResponse struct {
+	PlayState PlayState `json:"playState"`
+	PlayHand  []Card    `json:"playHand"`
+}
+
+type PlayPhaseTestRequest struct {
+	SelectedCard *Card `json:"selectedCard,omitempty"`
+	Go           bool  `json:"go,omitempty"`
+}
+
+type PlayPhaseTestResponse struct {
+	Status       string `json:"status"`
+	SelectedCard string `json:"selectedCard,omitempty"`
+	Message      string `json:"message"`
+}
+
 type DiscardRequest struct {
 	Cards       []Card `json:"cards"`
 	IsDealer    bool   `json:"isDealer"`
