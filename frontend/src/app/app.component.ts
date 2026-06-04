@@ -8,6 +8,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   template: `
     <main class="app-shell">
       <nav class="top-nav" aria-label="Primary">
+        <a routerLink="/game" routerLinkActive="active">New Game</a>
         <a routerLink="/discard-analysis" routerLinkActive="active">Discard Analysis</a>
         <a routerLink="/score-hand" routerLinkActive="active">Score Hand</a>
         <a routerLink="/play-phase-test" routerLinkActive="active">Play Phase Test</a>
