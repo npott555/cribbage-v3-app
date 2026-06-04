@@ -30,6 +30,20 @@ type PlayPhaseTestResponse struct {
 	Message      string `json:"message"`
 }
 
+type DealerCutRequest struct {
+	SelectedIndex int `json:"selectedIndex"`
+}
+
+type DealerCutResponse struct {
+	Status     string `json:"status"`
+	HumanIndex int    `json:"humanIndex"`
+	ComIndex   int    `json:"comIndex"`
+	HumanCard  Card   `json:"humanCard"`
+	ComCard    Card   `json:"comCard"`
+	Dealer     string `json:"dealer"`
+	Message    string `json:"message"`
+}
+
 type DiscardRequest struct {
 	Cards       []Card `json:"cards"`
 	IsDealer    bool   `json:"isDealer"`

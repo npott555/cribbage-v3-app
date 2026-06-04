@@ -16,6 +16,7 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/analyze/score", analyzeScore)
 	mux.HandleFunc("GET /api/play-phase-test/random", randomPlayPhaseTest)
 	mux.HandleFunc("POST /api/play-phase-test/play", submitPlayPhaseTest)
+	mux.HandleFunc("POST /api/game/dealer-cut", dealerCut)
 }
 
 func health(w http.ResponseWriter, r *http.Request) {
@@ -24,6 +25,37 @@ func health(w http.ResponseWriter, r *http.Request) {
 
 func gameVariants(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, engine.GameVariantSummaries())
+}
+
+func dealerCut(w http.ResponseWriter, r *http.Request) {
+	var req models.DealerCutRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON request")
+		return
+	}
+
+	result, err := engine.SelectFirstDealer(req.SelectedIndex)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, models.DealerCutResponse{
+		Status:     "ok",
+		HumanIndex: result.HumanIndex,
+		ComIndex:   result.ComIndex,
+		HumanCard:  result.HumanCard.ToModel(),
+		ComCard:    result.ComCard.ToModel(),
+		Dealer:     result.Dealer,
+		Message:    dealerCutMessage(result),
+	})
+}
+
+func dealerCutMessage(result engine.DealerCutResult) string {
+	if result.Dealer == "human" {
+		return fmt.Sprintf("%s has a lower rank than %s, you deal first!", result.HumanCard.Symbol(), result.ComCard.Symbol())
+	}
+	return fmt.Sprintf("%s has a higher rank than %s, COM deals first!", result.HumanCard.Symbol(), result.ComCard.Symbol())
 }
 
 func randomPlayPhaseTest(w http.ResponseWriter, r *http.Request) {

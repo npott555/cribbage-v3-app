@@ -64,6 +64,11 @@ func (c Card) Code() string {
 	return c.Rank.String() + c.Suit.Code()
 }
 
+// e.g. Ace of Clubs -> "A♣"
+func (c Card) Symbol() string {
+	return c.Rank.String() + c.Suit.Symbol()
+}
+
 func (c Card) ToModel() models.Card {
 	return models.Card{
 		Rank:  c.Rank.String(),
