@@ -58,6 +58,10 @@ import { CardSelectorComponent } from '../shared/card-selector/card-selector.com
               </td>
             </tr>
             <tr>
+              <th>Type</th>
+              <td>{{ this.gameVariants.selectedOption.label }}</td>
+            </tr>
+            <tr>
               <th>Points</th>
               <td>{{ result.total }}</td>
             </tr>
