@@ -4,8 +4,10 @@ import { ExpectedValueComponent } from './pages/discard-analysis.component';
 import { GameTypeComponent } from './pages/game-type.component';
 import { PlayPhaseTestComponent } from './pages/play-phase-test.component';
 import { GameComponent } from './pages/game.component';
+import { AuthComponent } from './pages/auth.component';
 
 export const routes: Routes = [
+  { path: 'auth', component: AuthComponent },
   { path: 'game', component: GameComponent },
   { path: 'game-type', component: GameTypeComponent },
   { path: 'discard-analysis', component: ExpectedValueComponent },

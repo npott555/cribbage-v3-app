@@ -110,6 +110,91 @@ h1 {
   opacity: 0.5;
 }
 
+.auth-status {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.auth-status span {
+  color: #5d6471;
+  font-weight: 700;
+}
+
+.auth-status button,
+.auth-form button {
+  background: #1d5f99;
+  border: 1px solid #1d5f99;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.auth-status button.secondary {
+  background: #fff;
+  color: #1d5f99;
+}
+
+.auth-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.auth-form {
+  border: 1px solid #d9dee7;
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.auth-form h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.auth-form label {
+  color: #273142;
+  display: grid;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.auth-form input {
+  border: 1px solid #aeb8c5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.auth-form button {
+  justify-self: start;
+}
+
+.auth-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.auth-message {
+  background: #eef8ef;
+  border: 1px solid #bad8bf;
+  border-radius: 8px;
+  color: #205a2d;
+  font-weight: 700;
+  margin: 18px 0 0;
+  padding: 12px;
+}
+
+.auth-message.error {
+  background: #fff1f1;
+  border-color: #e1b6b6;
+  color: #9d1c26;
+}
+
 pre {
   background: #111827;
   border-radius: 8px;
@@ -250,9 +335,14 @@ pre {
   }
 
   .page-heading,
-  .actions {
+  .actions,
+  .auth-status {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .auth-grid {
+    grid-template-columns: 1fr;
   }
 
   .variant-row {
