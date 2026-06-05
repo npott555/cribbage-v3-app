@@ -14,27 +14,35 @@ type Config struct {
 }
 
 func ConfigFromEnv() Config {
+	host := os.Getenv("DB_HOST")
+	if host == "" {
+		host = "localhost"
+	}
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		dsn = "postgres://postgres:postgres@localhost:5432/cribbage?sslmode=disable"
+		dsn = fmt.Sprintf(
+			"postgres://postgres:postgres@%s:5432/cribbage?sslmode=disable",
+			host,
+		)
 	}
 	return Config{DSN: dsn}
 }
 
 func Open(config Config) (*sql.DB, error) {
-	database, err := sql.Open("postgres", config.DSN)
+	db, err := sql.Open("postgres", config.DSN)
 	if err != nil {
 		return nil, err
 	}
-	database.SetMaxOpenConns(10)
-	database.SetMaxIdleConns(5)
-	database.SetConnMaxLifetime(30 * time.Minute)
-	err = database.Ping()
+	db.SetMaxOpenConns(10)
+	db.SetMaxIdleConns(5)
+	db.SetConnMaxLifetime(30 * time.Minute)
+
+	err = db.Ping()
 	if err != nil {
-		database.Close()
+		db.Close()
 		return nil, fmt.Errorf("cannot connect to postgres: %w", err)
 	}
-	return database, nil
+	return db, nil
 }
 
 func Migrate(database *sql.DB) error {
