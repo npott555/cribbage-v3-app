@@ -51,6 +51,9 @@ import { GameService } from '../core/services/game.service';
         <button type="button" (click)="submitCut()" [disabled]="selectedIndex === undefined || !!result || loading">
           Submit
         </button>
+        <button type="button" [disabled]="!result">
+          Continue
+        </button>
       </div>
 
       @if (result) {

@@ -17,6 +17,7 @@ import { AuthService } from '../core/services/auth.service';
         <div class="auth-status">
           @if (username) {
             <span>Logged in: {{ username }}</span>
+            <button type="button" class="secondary" (click)="logout()">Logout</button>
           } @else {
             <span>Not logged in</span>
           }
@@ -125,12 +126,6 @@ export class AuthComponent {
   }
 
   login(): void {
-    const validation = this.validate(this.loginUsername, this.loginPassword);
-    if (validation) {
-      this.showMessage(validation, 'error');
-      return;
-    }
-
     this.loginLoading = true;
     this.auth.login({
       username: this.loginUsername.trim(),
@@ -146,6 +141,11 @@ export class AuthComponent {
         this.loginLoading = false;
       },
     });
+  }
+
+  logout(): void {
+    this.auth.logout();
+    this.showMessage('Logged out', 'success');
   }
 
   private validate(username: string, password: string): string {
