@@ -14,25 +14,22 @@ import { GameService } from '../core/services/game.service';
           <p class="eyebrow">Human vs COM Player</p>
           <h1>Awesome Cribbage Game</h1>
         </div>
-        <button type="button" class="secondary action-button" (click)="reset()" [disabled]="loading">
-          Reset
-        </button>
       </div>
 
       <section class="dealer-cut">
         <h2>select one card</h2>
         <div class="deck-grid">
-          @for (cardIndex of deckIndexes; track cardIndex) {
-            @let reveal = revealedCard(cardIndex);
+          @for (i of deckIndexes; track i) {
+            @let reveal = revealedCard(i);
             <button
               type="button"
               class="blank-card"
-              [class.selected]="selectedIndex === cardIndex"
+              [class.selected]="selectedIndex === i"
               [class.revealed]="!!reveal"
               [class.red]="reveal && isRed(reveal.card)"
               [disabled]="!!result || loading"
-              (click)="selectCard(cardIndex)"
-              [attr.aria-pressed]="selectedIndex === cardIndex"
+              (click)="selectCard(i)"
+              [attr.aria-pressed]="selectedIndex === i"
             >
               @if (reveal) {
                 <span>{{ reveal.card.rank }}</span>
@@ -45,7 +42,12 @@ import { GameService } from '../core/services/game.service';
       </section>
 
       <div class="actions">
-        <span>{{ selectionLabel }}</span>
+        <button type="button" class="secondary action-button" (click)="reset()" [disabled]="loading">
+          Reset
+        </button>
+        <button type="button" class="secondary action-button" (click)="submitCut()" [disabled]="result">
+          Skip
+        </button>
         <button type="button" (click)="submitCut()" [disabled]="selectedIndex === undefined || !!result || loading">
           Submit
         </button>
@@ -179,15 +181,8 @@ export class GameComponent implements OnInit {
     this.reset();
   }
 
-  get selectionLabel(): string {
-    if (this.result) {
-      return this.result.dealer === 'human' ? 'You deal first' : 'COM deals first';
-    }
-    return this.selectedIndex === undefined ? 'Select one card' : `Selected deck position ${this.selectedIndex + 1}`;
-  }
-
   reset(): void {
-    this.deckIndexes = this.shuffledIndexes();
+    this.deckIndexes = Array.from({ length: 52 }, (_, i) => i);
     this.selectedIndex = undefined;
     this.result = undefined;
     this.loading = false;
@@ -199,7 +194,7 @@ export class GameComponent implements OnInit {
 
   submitCut(): void {
     if (this.selectedIndex === undefined) {
-      return;
+      this.selectedIndex = Math.floor(Math.random()*52)
     }
 
     this.loading = true;
@@ -221,6 +216,7 @@ export class GameComponent implements OnInit {
         this.loading = false;
       },
     });
+    this.selectedIndex = undefined;
   }
 
   revealedCard(index: number): { owner: string; card: Card } | undefined {
@@ -242,16 +238,5 @@ export class GameComponent implements OnInit {
 
   suitSymbol(card: Card): string {
     return formatCard(card).slice(card.rank.length);
-  }
-
-  private shuffledIndexes(): number[] {
-    const indexes = Array.from({ length: 52 }, (_, index) => index);
-    /*
-    for (let i = indexes.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
-    }
-    */
-    return indexes;
   }
 }
