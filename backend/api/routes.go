@@ -1,16 +1,20 @@
 package api
 
 import (
+	"cribbage-v3/backend/auth"
 	"cribbage-v3/backend/engine"
 	"cribbage-v3/backend/models"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 )
 
-func RegisterRoutes(mux *http.ServeMux) {
+func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store) {
 	mux.HandleFunc("GET /api/health", health)
+	mux.HandleFunc("POST /api/auth/register", register(authStore))
+	mux.HandleFunc("POST /api/auth/login", login(authStore))
 	mux.HandleFunc("GET /api/game-variants", gameVariants)
 	mux.HandleFunc("POST /api/analyze/discard", analyzeDiscard)
 	mux.HandleFunc("POST /api/analyze/score", analyzeScore)
@@ -19,8 +23,67 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/game/dealer-cut", dealerCut)
 }
 
+func WithCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:4200")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, models.HealthResponse{Status: "ok"})
+}
+
+func register(authStore *auth.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req models.RegisterRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeAuthError(w, http.StatusBadRequest, "invalid JSON request")
+			return
+		}
+
+		if err := authStore.Register(r.Context(), req.Username, req.Password); err != nil {
+			status := http.StatusBadRequest
+			if errors.Is(err, auth.ErrUsernameTaken) {
+				status = http.StatusConflict
+			}
+			writeAuthError(w, status, err.Error())
+			return
+		}
+
+		writeJSON(w, http.StatusOK, models.AuthResponse{
+			Success: true,
+			Message: "Account created",
+		})
+	}
+}
+
+func login(authStore *auth.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var req models.LoginRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeAuthError(w, http.StatusBadRequest, "invalid JSON request")
+			return
+		}
+
+		response, err := authStore.Login(r.Context(), req.Username, req.Password)
+		if err != nil {
+			status := http.StatusInternalServerError
+			if errors.Is(err, auth.ErrInvalidCredentials) {
+				status = http.StatusUnauthorized
+			}
+			writeAuthError(w, status, err.Error())
+			return
+		}
+
+		writeJSON(w, http.StatusOK, response)
+	}
 }
 
 func gameVariants(w http.ResponseWriter, r *http.Request) {
@@ -40,6 +103,7 @@ func dealerCut(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// TODO start game.Deal and include in response
 	writeJSON(w, http.StatusOK, models.DealerCutResponse{
 		Status:     "ok",
 		HumanIndex: result.HumanIndex,
@@ -253,4 +317,11 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, models.ErrorResponse{Error: message})
+}
+
+func writeAuthError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, models.AuthResponse{
+		Success: false,
+		Message: message,
+	})
 }
