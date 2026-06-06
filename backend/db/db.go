@@ -7,6 +7,9 @@ import (
 	"os"
 	"time"
 
+	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	_ "github.com/golang-migrate/migrate/v4/source/file"
 	_ "github.com/lib/pq"
 )
 
@@ -51,43 +54,14 @@ func Open(config Config) (*sql.DB, error) {
 	return db, nil
 }
 
-func Migrate(database *sql.DB) error {
-	_, err := database.Exec(`
-CREATE TABLE IF NOT EXISTS users (
-	id UUID PRIMARY KEY,
-	username VARCHAR(50) UNIQUE NOT NULL,
-	password_hash VARCHAR(255) NOT NULL,
-	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS sessions (
-	token VARCHAR(255) PRIMARY KEY,
-	user_id UUID NOT NULL REFERENCES users(id),
-	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	expires_at TIMESTAMP NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS games (
-	id UUID PRIMARY KEY,
-	state JSONB NOT NULL,
-	seed BIGINT NOT NULL,
-	status VARCHAR(32) NOT NULL,
-	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS game_players (
-	game_id UUID NOT NULL REFERENCES games(id),
-	user_id UUID NOT NULL REFERENCES users(id),
-	seat_index INTEGER NOT NULL,
-	PRIMARY KEY (game_id, user_id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
-CREATE INDEX IF NOT EXISTS idx_games_status ON games(status);
-CREATE INDEX IF NOT EXISTS idx_games_created_at ON games(created_at);
-CREATE INDEX IF NOT EXISTS idx_game_players_user_id ON game_players(user_id);
-`)
-	return err
+func Migrate(databaseURL string) error {
+	m, err := migrate.New("file://db/migrations", databaseURL)
+	if err != nil {
+		return err
+	}
+	err = m.Up()
+	if err != nil && !errors.Is(err, migrate.ErrNoChange) {
+		return err
+	}
+	return nil
 }

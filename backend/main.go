@@ -1,22 +1,25 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"log"
 	"net/http"
 
 	"cribbage-v3/backend/api"
 	"cribbage-v3/backend/auth"
 	"cribbage-v3/backend/db"
+	"cribbage-v3/backend/engine"
 )
 
 func main() {
-	database, err := db.Open(db.ConfigFromEnv())
+	config := db.ConfigFromEnv()
+	database, err := db.Open(config)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer database.Close()
-
-	if err := db.Migrate(database); err != nil {
+	if err := db.Migrate(config.DSN); err != nil {
 		log.Fatal(err)
 	}
 
