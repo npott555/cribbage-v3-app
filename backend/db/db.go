@@ -2,11 +2,17 @@ package db
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"os"
 	"time"
 
 	_ "github.com/lib/pq"
+)
+
+var (
+	ErrGameNotFound  = errors.New("game not found")
+	ErrUserNotInGame = errors.New("user not in game")
 )
 
 type Config struct {
@@ -61,8 +67,27 @@ CREATE TABLE IF NOT EXISTS sessions (
 	expires_at TIMESTAMP NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS games (
+	id UUID PRIMARY KEY,
+	state JSONB NOT NULL,
+	seed BIGINT NOT NULL,
+	status VARCHAR(32) NOT NULL,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS game_players (
+	game_id UUID NOT NULL REFERENCES games(id),
+	user_id UUID NOT NULL REFERENCES users(id),
+	seat_index INTEGER NOT NULL,
+	PRIMARY KEY (game_id, user_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_games_status ON games(status);
+CREATE INDEX IF NOT EXISTS idx_games_created_at ON games(created_at);
+CREATE INDEX IF NOT EXISTS idx_game_players_user_id ON game_players(user_id);
 `)
 	return err
 }
