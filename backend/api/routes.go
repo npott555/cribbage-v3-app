@@ -2,16 +2,20 @@ package api
 
 import (
 	"cribbage-v3/backend/auth"
+	"cribbage-v3/backend/db"
 	"cribbage-v3/backend/engine"
 	"cribbage-v3/backend/models"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"net/http"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
-func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store) {
+func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store, gameStore *db.GameStore, gameManager *GameManager) {
 	mux.HandleFunc("GET /api/health", health)
 	mux.HandleFunc("POST /api/auth/register", register(authStore))
 	mux.HandleFunc("POST /api/auth/login", login(authStore))
@@ -21,6 +25,7 @@ func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store) {
 	mux.HandleFunc("GET /api/play-phase-test/random", randomPlayPhaseTest)
 	mux.HandleFunc("POST /api/play-phase-test/play", submitPlayPhaseTest)
 	mux.HandleFunc("POST /api/game/dealer-cut", dealerCut)
+	mux.Handle("POST /api/game/new", authStore.AuthenticateRequest(newGameHandler(gameStore, gameManager)))
 }
 
 func WithCORS(next http.Handler) http.Handler {
@@ -323,5 +328,70 @@ func writeAuthError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, models.AuthResponse{
 		Success: false,
 		Message: message,
+	})
+}
+
+/*
+Read POST request with gameVariant[, seed] from authenticated user.
+
+Create a new Game struct and add it to the database and hashmap.
+*/
+func newGameHandler(gameStore *db.GameStore, gameManager *GameManager) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Get authenticated user from context
+		user, ok := auth.UserFromContext(r.Context())
+		if !ok {
+			writeError(w, http.StatusUnauthorized, "user not authenticated")
+			return
+		}
+		// Parse into request struct for a valid user
+		var req models.NewGameRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid JSON request")
+			return
+		}
+		// Get enum game variant from string
+		variant, ok := requestVariant(req.GameVariant)
+		if !ok {
+			writeError(w, http.StatusBadRequest, "unknown game variant")
+			return
+		}
+		// Generate seed or take user-provided value
+		var seed int64
+		if req.Seed != nil {
+			seed = *req.Seed
+		} else {
+			seed = rand.Int64()
+		}
+
+		// Create new game
+		gameID := uuid.New()
+		game := &engine.CribbageGame{
+			ID:           gameID.String(),
+			Variant:      variant.Normalize(),
+			Dealer:       0,
+			Phase:        engine.PhaseInit,
+			Scores:       []int{0, 0},
+			Players:      []engine.Player{},
+			RandomSource: rand.New(rand.NewPCG(uint64(seed), uint64(seed+1))),
+			GameEnded:    false,
+		}
+		// Use DATABASE service to insert new game and human player
+		if err := gameStore.CreateGame(r.Context(), gameID, game, seed, "active"); err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to create game")
+			return
+		}
+		if err := gameStore.AddGamePlayer(r.Context(), gameID, user.ID, 0); err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to add player to game")
+			return
+		}
+		// Use RUNTIME service to add to hashmap
+		gameManager.AddGame(gameID, game)
+		// Return HTTP response
+		writeJSON(w, http.StatusCreated, models.NewGameResponse{
+			GameID: gameID.String(),
+			Status: "created",
+			Seed:   seed,
+		})
 	})
 }

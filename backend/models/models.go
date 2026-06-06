@@ -141,3 +141,14 @@ type HealthResponse struct {
 type ErrorResponse struct {
 	Error string `json:"error"`
 }
+
+type NewGameRequest struct {
+	GameVariant string `json:"gameVariant"`
+	Seed        *int64 `json:"seed,omitempty"`
+}
+
+type NewGameResponse struct {
+	GameID string `json:"gameId"`
+	Status string `json:"status"`
+	Seed   int64  `json:"seed"`
+}
