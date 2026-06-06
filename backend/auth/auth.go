@@ -122,18 +122,19 @@ func (s *Store) Login(ctx context.Context, username, password string) (models.Au
 func (s *Store) AuthenticateRequest(next http.Handler) http.Handler {
 	return http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
+			// find authorization by a token
 			token, ok := bearerToken(r.Header.Get("Authorization"))
 			if !ok {
 				http.Error(w, ErrUnauthorized.Error(), http.StatusUnauthorized)
 				return
 			}
-
+			// find associated user from sessions table
 			user, err := s.UserBySession(r.Context(), token)
 			if err != nil {
 				http.Error(w, ErrUnauthorized.Error(), http.StatusUnauthorized)
 				return
 			}
-
+			// add authenticated user to request object and call Next
 			ctx := context.WithValue(r.Context(), userContextKey, user)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		},
@@ -142,7 +143,8 @@ func (s *Store) AuthenticateRequest(next http.Handler) http.Handler {
 
 func (s *Store) UserBySession(ctx context.Context, token string) (models.User, error) {
 	var user models.User
-	err := s.db.QueryRowContext(
+	// get user associated with token in request (if not expired)
+	row := s.db.QueryRowContext(
 		ctx,
 		`SELECT u.id, u.username, u.password_hash, u.created_at
 		FROM sessions s
@@ -150,7 +152,8 @@ func (s *Store) UserBySession(ctx context.Context, token string) (models.User, e
 		WHERE s.token = $1 AND s.expires_at > $2`,
 		token,
 		time.Now().UTC(),
-	).Scan(&user.ID, &user.Username, &user.PasswordHash, &user.CreatedAt)
+	)
+	err := row.Scan(&user.ID, &user.Username, &user.PasswordHash, &user.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return models.User{}, ErrUnauthorized
 	}
@@ -192,6 +195,7 @@ func bearerToken(header string) (string, bool) {
 	if strings.HasPrefix(header, prefix) {
 		header = strings.TrimPrefix(header, prefix)
 		token := strings.TrimSpace(header)
+		// return extracted (auth token, exists)
 		return token, token != ""
 	} else {
 		return "", false
