@@ -13,11 +13,6 @@ import (
 	_ "github.com/lib/pq"
 )
 
-var (
-	ErrGameNotFound  = errors.New("game not found")
-	ErrUserNotInGame = errors.New("user not in game")
-)
-
 type Config struct {
 	DSN string
 }
