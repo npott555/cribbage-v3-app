@@ -25,7 +25,19 @@ func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store, gameStore *db.Gam
 	mux.HandleFunc("GET /api/play-phase-test/random", randomPlayPhaseTest)
 	mux.HandleFunc("POST /api/play-phase-test/play", submitPlayPhaseTest)
 	mux.HandleFunc("POST /api/game/dealer-cut", dealerCut)
-	mux.Handle("POST /api/game/new", authStore.AuthenticateRequest(newGameHandler(gameStore, gameManager)))
+	// gameID, "created", seed
+	mux.Handle(
+		"POST /api/game/new",
+		authStore.AuthenticateRequest(
+			newGameHandler(gameStore, gameManager)),
+	)
+	mux.Handle(
+		"POST /api/game/{game_id}/dealer-select",
+		authStore.AuthenticateRequest(
+			AuthorizeGameAccess(gameStore)(
+				chooseDealerHandler(gameStore, gameManager)),
+		),
+	)
 }
 
 func WithCORS(next http.Handler) http.Handler {
@@ -394,4 +406,65 @@ func newGameHandler(gameStore *db.GameStore, gameManager *GameManager) http.Hand
 			Seed:   seed,
 		})
 	})
+}
+
+func chooseDealerHandler(gameStore *db.GameStore, gameManager *GameManager) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Parse into request struct for a valid user
+		var req models.DealerCutRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid JSON request")
+			return
+		}
+		result, err := engine.SelectFirstDealer(req.SelectedIndex)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+
+		writeJSON(w, http.StatusOK, models.DealerCutResponse{
+			Status:     "ok",
+			HumanIndex: result.HumanIndex,
+			ComIndex:   result.ComIndex,
+			HumanCard:  result.HumanCard.ToModel(),
+			ComCard:    result.ComCard.ToModel(),
+			Dealer:     result.Dealer,
+			Message:    dealerCutMessage(result),
+		})
+	})
+}
+
+func foo(w http.ResponseWriter, r *http.Request) http.Handler {
+	_ = r.PathValue("game_id")
+	/*
+		1. AuthenticateRequest
+		token in session table
+		sessions.user_id -> authenticated user
+
+		2. Load game metadata
+		select from games table WHERE id = $1, id
+
+		3. Verify that status column is in "active" whitelist
+
+		4. Verify player participation
+		seat_index from game_players where game_id=id and user_id from auth token
+
+		5. Load runtime game from hashmap (game_id key)
+
+		6. Use existing validation from game.Players[seat_index]
+
+		7. Apply move if valid
+
+		8. Persist snapshot (do not include yet)
+	*/
+
+	/*
+		Session finds the user_id
+		User finds the game_id
+		Game finds the runtime Struct and seat
+		Seat gets game.Players[i] for existing validation
+	*/
+	return http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {},
+	)
 }
