@@ -5,12 +5,12 @@ import { GameTypeComponent } from './pages/game-type.component';
 import { PlayPhaseTestComponent } from './pages/play-phase-test.component';
 import { DealerCutComponent } from './pages/game-dealer.component';
 import { AuthComponent } from './pages/auth.component';
-//import { GameComponent } from './pages/game.component';
+import { CreateGameComponent } from './pages/game.component';
 
 export const routes: Routes = [
   { path: 'auth', component: AuthComponent },
   { path: 'dealer-test', component: DealerCutComponent },
-  //{ path: 'game', component: GameComponent },
+  { path: 'game', component: CreateGameComponent },
   { path: 'game-type', component: GameTypeComponent },
   { path: 'discard-analysis', component: ExpectedValueComponent },
   { path: 'play-phase-test', component: PlayPhaseTestComponent },

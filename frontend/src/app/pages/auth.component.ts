@@ -75,7 +75,7 @@ import { AuthService } from '../core/services/auth.service';
               required
             >
           </label>
-          <button type="submit" [disabled]="loginLoading">Login</button>
+          <button type="submit" [disabled]="loginLoading || username">Login</button>
         </form>
       </div>
 
