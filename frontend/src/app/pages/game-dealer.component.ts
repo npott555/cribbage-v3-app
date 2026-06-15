@@ -5,14 +5,14 @@ import { DealerCutResponse } from '../core/models/game';
 import { GameService } from '../core/services/game.service';
 
 @Component({
-  selector: 'app-game',
+  selector: 'app-game-dealer',
   standalone: true,
   template: `
     <section class="page-panel">
       <div class="page-heading">
         <div>
           <p class="eyebrow">Human vs COM Player</p>
-          <h1>Awesome Cribbage Game</h1>
+          <h1>Select Cut to Determine Dealer</h1>
         </div>
       </div>
 
@@ -172,7 +172,7 @@ import { GameService } from '../core/services/game.service';
     }
   `],
 })
-export class GameComponent implements OnInit {
+export class DealerCutComponent implements OnInit {
   deckIndexes: number[] = [];
   selectedIndex?: number;
   loading = false;

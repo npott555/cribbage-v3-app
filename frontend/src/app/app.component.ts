@@ -13,7 +13,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <a routerLink="/score-hand" routerLinkActive="active">Score Hand</a>
         <a routerLink="/play-phase-test" routerLinkActive="active">Play Phase Test</a>
         <a routerLink="/game-type" routerLinkActive="active">Game Type</a>
-        <a routerLink="/game" routerLinkActive="active">Choose Dealer</a>
+        <a routerLink="/dealer-test" routerLinkActive="active">Choose Dealer</a>
+        <a routerLink="/game" routerLinkActive="active">New Game </a>
       </nav>
       <router-outlet />
     </main>
