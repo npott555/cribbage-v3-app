@@ -38,6 +38,13 @@ func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store, gameStore *db.Gam
 				chooseDealerHandler(gameStore, gameManager)),
 		),
 	)
+	mux.Handle(
+		"GET /api/games/{game_id}/ws",
+		authStore.AuthenticateRequest(
+			AuthorizeGameAccess(gameStore)(
+				webSocketHandler(gameManager)),
+		),
+	)
 }
 
 func WithCORS(next http.Handler) http.Handler {
@@ -387,6 +394,7 @@ func newGameHandler(gameStore *db.GameStore, gameManager *GameManager) http.Hand
 			Players:      []engine.Player{},
 			RandomSource: rand.New(rand.NewPCG(uint64(seed), uint64(seed+1))),
 			GameEnded:    false,
+			Connections: make(map[string]interface{}),
 		}
 		// Use DATABASE service to insert new game and human player
 		if err := gameStore.CreateGame(r.Context(), gameID, game, seed, "active"); err != nil {
