@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NewGameResponse } from '../core/models/game';
 import { GameService } from '../core/services/game.service';
 import { GameVariantService } from '../core/services/game-variant.service';
+import { WebSocketService } from '../core/services/websocket.service';
 
 @Component({
   selector: 'app-create-game',
@@ -10,7 +11,7 @@ import { GameVariantService } from '../core/services/game-variant.service';
     <section class="page-panel">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">Create Join Code</p>
+          <p class="eyebrow">Create a Join Code</p>
           @if (username) {
             <h1>Start a New Game</h1>
           }
@@ -28,8 +29,8 @@ import { GameVariantService } from '../core/services/game-variant.service';
           Create New Game
         </button>
         <button type="button" (click)="startGame()"
-          [disabled]="!this.result || !this.result.gameId">
-          Start
+          [disabled]="!this.result || !this.result.gameId || connecting">
+          {{ connecting ? 'Connecting...' : 'Start Game' }}
         </button>
       </div>
 
@@ -52,16 +53,14 @@ import { GameVariantService } from '../core/services/game-variant.service';
 export class CreateGameComponent {
   result?: NewGameResponse;
   loading = false;
+  connecting = false;
 
   constructor(
     private readonly game: GameService,
     readonly gameVariants: GameVariantService,
+    private readonly webSocket: WebSocketService,
   ) {}
 
-  /*get username(): string | null {
-    return this.auth.username;
-  }
-  */
   get username(): string | null {
     return localStorage.getItem('authUsername');
   }
@@ -85,7 +84,26 @@ export class CreateGameComponent {
   }
 
   startGame(): void {
-    // TODO page redirect and POST /api/game/{game_id}/dealer-select
-    this.result?.gameId
+    if (!this.result?.gameId) {
+      console.error('No game ID available');
+      return;
+    }
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+      console.error('No auth token available');
+      return;
+    }
+    
+    this.connecting = true;
+    this.webSocket.connect(this.result.gameId, token)
+      .then(() => {
+        console.log('WebSocket connected successfully');
+        this.connecting = false;
+        // TODO: page redirect and POST /api/game/{game_id}/dealer-select
+      })
+      .catch((error) => {
+        console.error('Failed to connect WebSocket:', error);
+        this.connecting = false;
+      });
   }
 }
