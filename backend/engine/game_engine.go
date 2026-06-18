@@ -18,8 +18,8 @@ type CribbageGame struct {
 	GameEnded     bool
 	RandomSource  *rand.Rand
 	Variant       GameVariant
-	// WebSocket connections indexed by user ID
-	Connections map[string]interface{}
+	// WebSocket connections indexed by user ID (exclude from db)
+	Connections map[string]any `json:"-"`
 }
 
 type GamePhase int
