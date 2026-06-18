@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Subject, BehaviorSubject, Observable } from 'rxjs';
+import { environment } from 'environment'
 
 @Injectable({ providedIn: 'root' })
 export class WebSocketService {
