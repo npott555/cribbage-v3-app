@@ -21,6 +21,7 @@ var upgrader = websocket.Upgrader{
 // webSocketHandler handles WebSocket connections for a game
 func webSocketHandler(gameManager *GameManager, authStore *auth.Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("[WebSocket] Started")
 		ctx := r.Context()
 
 		// Extract token from query parameter (browser WebSocket API limitation)
@@ -61,6 +62,7 @@ func webSocketHandler(gameManager *GameManager, authStore *auth.Store) http.Hand
 		}
 
 		// Upgrade HTTP to WebSocket
+		log.Printf("[WebSocket] Attempt upgrade")
 		conn, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			log.Printf("[WebSocket] Upgrade error game=%s user=%s: %v", gameID, user.Username, err)
@@ -68,6 +70,7 @@ func webSocketHandler(gameManager *GameManager, authStore *auth.Store) http.Hand
 			return
 		}
 		defer conn.Close()
+		log.Printf("[WebSocket] Success")
 		log.Printf("[WebSocket] Connected game=%s user=%s", gameID, user.Username)
 
 		// [init and] store in connections map

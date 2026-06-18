@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log"
 	"net/http"
 
 	"cribbage-v3/backend/db"
@@ -21,6 +22,7 @@ import (
 func AuthorizeGameAccess(gameStore *db.GameStore) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			log.Printf("[AuthorizeGameAccess] Started")
 			ctx := r.Context()
 
 			// Extract and validate game_id path parameter
@@ -68,6 +70,7 @@ func AuthorizeGameAccess(gameStore *db.GameStore) func(http.Handler) http.Handle
 			ctx = context.WithValue(ctx, "SeatIndex", seatIndex)
 
 			next.ServeHTTP(w, r.WithContext(ctx))
+			log.Printf("[AuthorizeGameAccess] Finished")
 		})
 	}
 }

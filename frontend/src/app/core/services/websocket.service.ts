@@ -13,6 +13,8 @@ export class WebSocketService {
       // protocol and host defined in other file
       const url = `${environment.wsBaseUrl}/api/games/${gameID}/ws?token=${encodeURIComponent(token)}`;
       this.connectionStatus.next('connecting');
+      console.log('[WebSocket] Attempting connection to', url);
+
       try {
         this.ws = new WebSocket(url);
 
@@ -70,7 +72,7 @@ export class WebSocketService {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(data));
     } else {
-      console.warn('[WebSocket] Not connected; Cannot send message');
+      console.warn('[WebSocket] Not connected, cannot send message');
     }
   }
 }

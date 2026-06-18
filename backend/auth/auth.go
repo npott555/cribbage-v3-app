@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -122,6 +123,7 @@ func (s *Store) Login(ctx context.Context, username, password string) (models.Au
 func (s *Store) AuthenticateRequest(next http.Handler) http.Handler {
 	return http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
+			log.Printf("[AuthenticateRequest] Started")
 			// find authorization by a token
 			token, ok := bearerToken(r.Header.Get("Authorization"))
 			if !ok {
@@ -137,6 +139,7 @@ func (s *Store) AuthenticateRequest(next http.Handler) http.Handler {
 			// add authenticated user to request object and call Next
 			ctx := context.WithValue(r.Context(), userContextKey, user)
 			next.ServeHTTP(w, r.WithContext(ctx))
+			log.Printf("[AuthenticateRequest] Finished")
 		},
 	)
 }
