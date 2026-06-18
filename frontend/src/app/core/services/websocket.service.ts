@@ -9,10 +9,8 @@ export class WebSocketService {
 
   connect(gameID: string, token: string): Promise<void> {
     return new Promise((resolve, reject) => {
-      const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const host = window.location.host;
-      const url = `${protocol}://${host}/api/games/${gameID}/ws`;
-
+      // protocol and host defined in other file
+      const url = `${environment.wsBaseUrl}/api/games/${gameID}/ws?token=${encodeURIComponent(token)}`;
       this.connectionStatus.next('connecting');
       try {
         this.ws = new WebSocket(url);
@@ -20,8 +18,6 @@ export class WebSocketService {
         this.ws.onopen = () => {
           console.log('[WebSocket] Connected to', url);
           this.connectionStatus.next('connected');
-          // Send auth token on opened websocket
-          this.ws?.send(JSON.stringify({ type: 'auth', token }));
           resolve();
         };
 
@@ -30,15 +26,17 @@ export class WebSocketService {
           try {
             const message = JSON.parse(event.data);
             console.log('[WebSocket] Parsed message:', message);
+            this.messages.next(message);
           } catch (e) {
             console.log('[WebSocket] Received non-JSON message:', event.data);
           }
         };
 
         this.ws.onerror = (event) => {
-          console.error('[WebSocket] Error:', event);
+          console.error('[WebSocket] Error event:', event);
+          console.error('[WebSocket] Ready state:', this.ws?.readyState);
           this.connectionStatus.next('disconnected');
-          reject(new Error('WebSocket error'));
+          reject(new Error('WebSocket connection failed'));
         };
 
         this.ws.onclose = () => {

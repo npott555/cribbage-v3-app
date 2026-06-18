@@ -5,7 +5,7 @@ import { GameTypeComponent } from './pages/game-type.component';
 import { PlayPhaseTestComponent } from './pages/play-phase-test.component';
 import { DealerCutComponent } from './pages/game-dealer.component';
 import { AuthComponent } from './pages/auth.component';
-import { CreateGameComponent } from './pages/game.component';
+import { CreateGameComponent } from './pages/game-create.component';
 
 export const routes: Routes = [
   { path: 'auth', component: AuthComponent },

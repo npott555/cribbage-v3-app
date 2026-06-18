@@ -38,12 +38,9 @@ func RegisterRoutes(mux *http.ServeMux, authStore *auth.Store, gameStore *db.Gam
 				chooseDealerHandler(gameStore, gameManager)),
 		),
 	)
-	mux.Handle(
+	mux.HandleFunc(
 		"GET /api/games/{game_id}/ws",
-		authStore.AuthenticateRequest(
-			AuthorizeGameAccess(gameStore)(
-				webSocketHandler(gameManager)),
-		),
+		webSocketHandler(gameManager, authStore),
 	)
 }
 

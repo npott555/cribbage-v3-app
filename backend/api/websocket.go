@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	"cribbage-v3/backend/models"
+	"cribbage-v3/backend/auth"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
@@ -19,26 +19,43 @@ var upgrader = websocket.Upgrader{
 }
 
 // webSocketHandler handles WebSocket connections for a game
-func webSocketHandler(gameManager *GameManager) http.HandlerFunc {
+func webSocketHandler(gameManager *GameManager, authStore *auth.Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		// Extract auth user from AuthenticateRequest middleware
-		user, ok := ctx.Value("authenticatedUser").(models.User)
-		if !ok {
-			http.Error(w, "user not authenticated", http.StatusUnauthorized)
+		// Extract token from query parameter (browser WebSocket API limitation)
+		token := r.URL.Query().Get("token")
+		if token == "" {
+			log.Printf("[WebSocket] Missing session token parameter")
+			http.Error(w, "missing authentication token", http.StatusUnauthorized)
 			return
 		}
 
-		// Extract GameID from AuthorizeGameAccess middleware
-		gameID, ok := ctx.Value("GameID").(uuid.UUID)
-		if !ok {
-			http.Error(w, "invalid game ID", http.StatusBadRequest)
+		// Verify token and get authenticated user
+		user, err := authStore.UserBySession(ctx, token)
+		if err != nil {
+			log.Printf("[WebSocket] Invalid token: %v", err)
+			http.Error(w, "invalid authentication token", http.StatusUnauthorized)
+			return
+		}
+
+		// Extract GameID from path parameter
+		gameIDStr := r.PathValue("game_id")
+		if gameIDStr == "" {
+			log.Printf("[WebSocket] Missing game_id path parameter")
+			http.Error(w, "missing game ID", http.StatusBadRequest)
+			return
+		}
+		gameID, err := uuid.Parse(gameIDStr)
+		if err != nil {
+			log.Printf("[WebSocket] Invalid Game UUID format: %s", gameIDStr)
+			http.Error(w, "invalid game ID format", http.StatusBadRequest)
 			return
 		}
 		// Verify existence in runtime lookup table
 		game, exists := gameManager.GetGame(gameID)
 		if !exists {
+			log.Printf("[WebSocket] Game not found in runtime: %s", gameID)
 			http.Error(w, "game not active in runtime", http.StatusNotFound)
 			return
 		}
