@@ -3,6 +3,7 @@ import { NewGameResponse } from '../core/models/game';
 import { GameService } from '../core/services/game.service';
 import { GameVariantService } from '../core/services/game-variant.service';
 import { WebSocketService } from '../core/services/websocket.service';
+import { GameStateService } from '../core/services/game-state.service';
 
 @Component({
   selector: 'app-create-game',
@@ -59,6 +60,7 @@ export class CreateGameComponent {
     private readonly game: GameService,
     readonly gameVariants: GameVariantService,
     private readonly webSocket: WebSocketService,
+    private readonly gameState: GameStateService,
   ) {}
 
   get username(): string | null {

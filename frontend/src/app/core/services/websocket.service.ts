@@ -7,6 +7,8 @@ export class WebSocketService {
   private ws: WebSocket | null = null;
   private connectionStatus = new BehaviorSubject<'disconnected' | 'connecting' | 'connected'>('disconnected');
   connectionStatus$ = this.connectionStatus.asObservable();
+  private messages = new Subject<any>();
+  public messages$: Observable<any> = this.messages.asObservable();
 
   connect(gameID: string, token: string): Promise<void> {
     return new Promise((resolve, reject) => {
